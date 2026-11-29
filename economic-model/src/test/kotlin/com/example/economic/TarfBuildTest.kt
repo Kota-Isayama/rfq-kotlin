@@ -2,6 +2,7 @@ package com.example.economic
 
 import com.example.economic.base.datetime.BusinessDayAdjustments
 import com.example.economic.base.datetime.BusinessDayConvention
+import com.example.economic.base.datetime.CalendarDayRelativeDateRule
 import com.example.economic.base.datetime.DayCountFraction
 import com.example.economic.base.datetime.DayOfMonth
 import com.example.economic.base.datetime.DaysOffset
@@ -133,8 +134,8 @@ class TarfBuildTest {
             condition = TargetCondition(target),
             terminationDateRule = RelativeTerminationDate(
                 relativeTo = RelativeTerminationDate.TerminationDateRelativeTo.TRIGGER_DATE,
-                dateRule = RelativeDateRule(
-                    offset = null,
+                dateRule = CalendarDayRelativeDateRule(
+                    days = 0,
                     adjustments = noAdjustment
                 )
             ),

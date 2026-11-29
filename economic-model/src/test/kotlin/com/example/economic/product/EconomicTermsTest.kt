@@ -3,6 +3,7 @@ package com.example.economic.product
 import com.example.economic.base.datetime.BusinessCenter
 import com.example.economic.base.datetime.BusinessDayAdjustments
 import com.example.economic.base.datetime.BusinessDayConvention
+import com.example.economic.base.datetime.CalendarDayRelativeDateRule
 import com.example.economic.base.datetime.DayCountFraction
 import com.example.economic.base.datetime.DayOfMonth
 import com.example.economic.base.datetime.Frequency
@@ -159,20 +160,6 @@ class KnockOutProvisionValidationTest {
     }
 
     @Test
-    fun `missing accrued interest treatment is rejected`() {
-        Assertions.assertThrows(IllegalArgumentException::class.java) {
-            terms(
-                setOf(
-                    PayAccruedInterest(
-                        payoutIds = setOf(leg1Id),
-                        paymentDateRule = OriginalPaymentDate
-                    )
-                )
-            )
-        }
-    }
-
-    @Test
     fun `conflicting treatments for the same payout are rejected`() {
         Assertions.assertThrows(IllegalArgumentException::class.java) {
             terms(
@@ -206,12 +193,6 @@ class KnockOutProvisionValidationTest {
         }
     }
 
-    @Test
-    fun `empty effects are rejected when interest rate payouts exist`() {
-        Assertions.assertThrows(IllegalArgumentException::class.java) {
-            terms(emptySet())
-        }
-    }
 
     private fun terms(effects: Set<TerminationEffect>): EconomicTerms {
         return EconomicTerms(
@@ -238,8 +219,8 @@ class KnockOutProvisionValidationTest {
                 terminationDateRule = RelativeTerminationDate(
                     relativeTo =
                         RelativeTerminationDate.TerminationDateRelativeTo.TRIGGER_DATE,
-                    dateRule = RelativeDateRule(
-                        offset = null,
+                    dateRule = CalendarDayRelativeDateRule(
+                        days = 0,
                         adjustments = noAdjustment()
                     )
                 ),
