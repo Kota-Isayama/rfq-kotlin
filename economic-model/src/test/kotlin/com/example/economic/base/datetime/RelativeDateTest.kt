@@ -20,7 +20,7 @@ public class RelativeDateTest {
         Assertions.assertThrows(IllegalArgumentException::class.java) {
             BusinessDayRelativeDateRule(
                 days=0,
-                businessCenters = emptySet(),
+                businessCenters = setOf(BusinessCenter("JPTO")),
             )
         }
     }
