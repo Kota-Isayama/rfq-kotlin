@@ -11,6 +11,10 @@ data class BusinessDayRelativeDateRule(
         require(businessCenters.isNotEmpty()) {
             "Business centers cannot be empty"
         }
+
+        require(days != 0) {
+            "Days must be non-zero."
+        }
     }
 }
 

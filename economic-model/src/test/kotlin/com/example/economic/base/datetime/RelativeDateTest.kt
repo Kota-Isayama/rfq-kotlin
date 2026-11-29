@@ -14,4 +14,14 @@ public class RelativeDateTest {
             )
         }
     }
+
+    @Test
+    fun `BusinessDayRelativeDateRule rejects zero day offset`() {
+        Assertions.assertThrows(IllegalArgumentException::class.java) {
+            BusinessDayRelativeDateRule(
+                days=0,
+                businessCenters = emptySet(),
+            )
+        }
+    }
 }
