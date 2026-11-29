@@ -20,6 +20,12 @@ data class ExplicitPairs(
 
     init {
         require(
+            dates.isNotEmpty()
+        ) {
+            "At least one date pair must be provided"
+        }
+
+        require(
             dates.zipWithNext().all { it.first.unadjustedFixingDate.isBefore(it.second.unadjustedFixingDate)}
         ) {
             "Fixing date must be strictly increasing."
