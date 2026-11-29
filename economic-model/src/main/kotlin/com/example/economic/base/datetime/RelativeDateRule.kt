@@ -1,12 +1,15 @@
 package com.example.economic.base.datetime
 
-data class RelativeDateRule(
-    val offset: DaysOffset?,
+sealed interface RelativeDateRule
+
+
+data class BusinessDayRelativeDateRule(
+    val days: Int,
+    val businessCenters: Set<BusinessCenter>
+): RelativeDateRule
+
+
+data class CalendarDayRelativeDateRule(
+    val days: Int,
     val adjustments: BusinessDayAdjustments
-) {
-    init {
-        if (offset?.dayType == DayType.BUSINESS) {
-            require(adjustments.businessCenters.isNotEmpty()) { "Business Centers must not be empty when the offset is business days." }
-        }
-    }
-}
+): RelativeDateRule
