@@ -33,7 +33,8 @@ data class PairCurrencyCashSettlementTerms(
 data class ThirdCurrencyCashSettlementTerms(
     val settlementCurrency: Currency,
     val underlierCurrencyIndex: ForeignExchangeRateIndex,
-    val priceCurrencyIndex: ForeignExchangeRateIndex
+    val priceCurrencyIndex: ForeignExchangeRateIndex,
+    val fixingSettlementSchedule: FixingSettlementSchedule
 ): SettlementPayoutTerms {
     init {
         require(

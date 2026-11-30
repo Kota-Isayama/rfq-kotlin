@@ -24,7 +24,7 @@ import com.example.economic.observable.Security
 import com.example.economic.observable.price.PriceQuantity
 import com.example.economic.observable.price.PriceSchedule
 import com.example.economic.product.schedule.ExplicitPairs
-import com.example.economic.product.settlement.FxCashSettlementTerms
+import com.example.economic.product.settlement.PairCurrencyCashSettlementTerms
 import com.example.economic.product.settlement.PhysicalSettlementTerms
 import com.example.economic.product.settlement.SettlementPayoutTerms
 import org.junit.jupiter.api.Assertions.assertDoesNotThrow
@@ -84,7 +84,7 @@ class SettlementPayoutTest {
 
     @Test
     fun `accepts an FX cash-settled forward with matching fixing currencies`() {
-        val cashTerms = FxCashSettlementTerms(
+        val cashTerms = PairCurrencyCashSettlementTerms(
             fixingIndex = ForeignExchangeRateIndex(
                 currencyPair = CurrencyPair(Currency.USD, Currency.JPY),
                 fixingSource = FxSpotRateSource(InformationProvider.REFINITIV),

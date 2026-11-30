@@ -33,7 +33,7 @@ import com.example.economic.observable.ForeignExchangeRateIndex
 import com.example.economic.observable.FxSpotRateSource
 import com.example.economic.observable.InformationProvider
 import com.example.economic.product.schedule.ExplicitPairs
-import com.example.economic.product.settlement.FxCashSettlementTerms
+import com.example.economic.product.settlement.PairCurrencyCashSettlementTerms
 import org.junit.jupiter.api.Assertions
 import java.math.BigDecimal
 import java.time.LocalDate
@@ -319,7 +319,7 @@ class SettlementPayoutTermsTest {
         )
 
         Assertions.assertThrows(IllegalArgumentException::class.java) {
-            FxCashSettlementTerms(
+            PairCurrencyCashSettlementTerms(
                 fixingIndex = ForeignExchangeRateIndex(
                     currencyPair = CurrencyPair(Currency.USD, Currency.JPY),
                     fixingSource = FxSpotRateSource(InformationProvider.REFINITIV),
