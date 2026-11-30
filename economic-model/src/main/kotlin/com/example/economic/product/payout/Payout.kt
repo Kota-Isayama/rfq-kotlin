@@ -10,8 +10,10 @@ import com.example.economic.base.math.OrdinalBasedSchedule
 import com.example.economic.base.math.QuantitySchedule
 import com.example.economic.base.party.PayerReceiver
 import com.example.economic.observable.Observable
+import com.example.economic.observable.price.PriceQuantity
 import com.example.economic.product.schedule.CalculationPeriodDates
 import com.example.economic.product.schedule.PaymentDates
+import com.example.economic.product.settlement.SettlementPayoutTerms
 import java.math.BigDecimal
 
 
@@ -69,3 +71,26 @@ sealed interface Underlier
 data class ObservableUnderlier(
     val observable: Observable
 ): Underlier
+
+
+data class SettlementPayout(
+    override val payoutId: PayoutId,
+    val payerReceiver: PayerReceiver,
+    val underlier: Underlier,
+    val priceQuantity: PriceQuantity<Currency, Currency, Currency, Dimensionless>,
+    val settlementTerms: SettlementPayoutTerms
+): Payout {
+    init {
+        require(
+            priceQuantity.price.measure.unit != priceQuantity.price.perUnitOf
+        ) {
+            "Base currency and Quote currency must be different."
+        }
+
+        require(
+            priceQuantity.price.isAlwaysGreaterThan(BigDecimal.ZERO)
+        ){
+            "Price must be always greater than zero."
+        }
+    }
+}
