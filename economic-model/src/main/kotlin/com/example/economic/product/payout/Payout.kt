@@ -9,6 +9,7 @@ import com.example.economic.base.math.Dimensionless
 import com.example.economic.base.math.OrdinalBasedSchedule
 import com.example.economic.base.math.QuantitySchedule
 import com.example.economic.base.party.PayerReceiver
+import com.example.economic.observable.Cash
 import com.example.economic.observable.Observable
 import com.example.economic.observable.price.PriceQuantity
 import com.example.economic.product.schedule.CalculationPeriodDates
@@ -76,11 +77,23 @@ data class ObservableUnderlier(
 data class SettlementPayout(
     override val payoutId: PayoutId,
     val payerReceiver: PayerReceiver,
-    val underlier: Underlier,
+    val underlier: ObservableUnderlier,
     val priceQuantity: PriceQuantity<Currency, Currency, Currency, Dimensionless>,
     val settlementTerms: SettlementPayoutTerms
 ): Payout {
     init {
+        require(
+            underlier.observable is Cash
+        ) {
+            "Underlier must be cash in the underlier"
+        }
+
+        require (
+            underlier.observable.currency == priceQuantity.quantity.effectiveUnit
+        ) {
+            "Underlier currency and quantity effective unit must be same."
+        }
+
         require(
             priceQuantity.price.measure.unit != priceQuantity.price.perUnitOf
         ) {
@@ -88,7 +101,7 @@ data class SettlementPayout(
         }
 
         require(
-            priceQuantity.price.isAlwaysGreaterThan(BigDecimal.ZERO)
+            priceQuantity.isPriceAlwaysGreaterThan(BigDecimal.ZERO)
         ){
             "Price must be always greater than zero."
         }

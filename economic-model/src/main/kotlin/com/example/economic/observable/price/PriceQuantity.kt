@@ -19,7 +19,7 @@ data class PriceQuantity<
         }
     }
 
-    public fun isPriceAlwaysGreaterThan(value: BigDecimal): Boolean {
+    fun isPriceAlwaysGreaterThan(value: BigDecimal): Boolean {
         return price.isAlwaysGreaterThan(value)
     }
 }

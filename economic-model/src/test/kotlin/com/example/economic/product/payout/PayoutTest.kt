@@ -28,6 +28,12 @@ import com.example.economic.product.schedule.NoneStub
 import com.example.economic.product.schedule.PayRelativeTo
 import com.example.economic.product.schedule.PaymentDates
 import com.example.economic.base.datetime.DaysOffset
+import com.example.economic.observable.CurrencyPair
+import com.example.economic.observable.ForeignExchangeRateIndex
+import com.example.economic.observable.FxSpotRateSource
+import com.example.economic.observable.InformationProvider
+import com.example.economic.product.schedule.ExplicitPairs
+import com.example.economic.product.settlement.FxCashSettlementTerms
 import org.junit.jupiter.api.Assertions
 import java.math.BigDecimal
 import java.time.LocalDate
@@ -298,6 +304,37 @@ class PayoutTest {
                         businessCenters = setOf(BusinessCenter("JPTO")),
                     )
                 )
+            )
+        }
+    }
+}
+
+
+class SettlementPayoutTermsTest {
+    @Test
+    fun `rejects cash settlement in a third currency outside the fixing pair`() {
+        val noAdjustments = BusinessDayAdjustments.create(
+            convention = BusinessDayConvention.NONE,
+            centers = emptySet(),
+        )
+
+        Assertions.assertThrows(IllegalArgumentException::class.java) {
+            FxCashSettlementTerms(
+                fixingIndex = ForeignExchangeRateIndex(
+                    currencyPair = CurrencyPair(Currency.USD, Currency.JPY),
+                    fixingSource = FxSpotRateSource(InformationProvider.REFINITIV),
+                ),
+                settlementCurrency = Currency.EUR,
+                fixingSettlementSchedule = ExplicitPairs(
+                    dates = listOf(
+                        ExplicitPairs.FixingSettlementDatePair(
+                            unadjustedFixingDate = LocalDate.of(2027, 1, 13),
+                            unadjustedSettlementDate = LocalDate.of(2027, 1, 15),
+                        ),
+                    ),
+                    fixingDateAdjustments = noAdjustments,
+                    settlementAdjustments = noAdjustments,
+                ),
             )
         }
     }

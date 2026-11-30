@@ -19,11 +19,15 @@ data class PriceSchedule<out U: UnitType, out V: UnitType>(
     val measure: MeasureSchedule<U>,
     val perUnitOf: V,
 ) {
-    public fun isAlwaysGreaterThan(value: BigDecimal): Boolean {
+    fun isAlwaysGreaterThan(value: BigDecimal): Boolean {
         return when (measure.valueSchedule) {
             is Constant -> measure.valueSchedule.value > value
-            is DateBasedSchedule -> measure.valueSchedule.steps.all { it.value > value }
-            is OrdinalBasedSchedule -> measure.valueSchedule.steps.all { it.value > value }
+            is DateBasedSchedule -> {
+                measure.valueSchedule.initialValue > BigDecimal.ZERO && measure.valueSchedule.steps.all { it.value > value }
+            }
+            is OrdinalBasedSchedule -> {
+                measure.valueSchedule.initialValue > BigDecimal.ZERO && measure.valueSchedule.steps.all { it.value > value }
+            }
         }
     }
 }

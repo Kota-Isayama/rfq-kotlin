@@ -1,0 +1,194 @@
+package com.example.economic.product.payout
+
+import com.example.economic.base.datetime.BusinessDayAdjustments
+import com.example.economic.base.datetime.BusinessDayConvention
+import com.example.economic.base.datetime.ExplicitDateSchedule
+import com.example.economic.base.math.Constant
+import com.example.economic.base.math.Currency
+import com.example.economic.base.math.DateBasedSchedule
+import com.example.economic.base.math.Dimensionless
+import com.example.economic.base.math.Measure
+import com.example.economic.base.math.MeasureSchedule
+import com.example.economic.base.math.OrdinalBasedSchedule
+import com.example.economic.base.math.QuantitySchedule
+import com.example.economic.base.math.ValueSchedule
+import com.example.economic.base.party.CounterpartyRole
+import com.example.economic.base.party.PayerReceiver
+import com.example.economic.observable.AssetIdentifier
+import com.example.economic.observable.Cash
+import com.example.economic.observable.CurrencyPair
+import com.example.economic.observable.ForeignExchangeRateIndex
+import com.example.economic.observable.FxSpotRateSource
+import com.example.economic.observable.InformationProvider
+import com.example.economic.observable.Security
+import com.example.economic.observable.price.PriceQuantity
+import com.example.economic.observable.price.PriceSchedule
+import com.example.economic.product.schedule.ExplicitPairs
+import com.example.economic.product.settlement.FxCashSettlementTerms
+import com.example.economic.product.settlement.PhysicalSettlementTerms
+import com.example.economic.product.settlement.SettlementPayoutTerms
+import org.junit.jupiter.api.Assertions.assertDoesNotThrow
+import org.junit.jupiter.api.Assertions.assertThrows
+import org.junit.jupiter.api.Test
+import java.math.BigDecimal
+import java.time.LocalDate
+
+class SettlementPayoutTest {
+    private val noAdjustments = BusinessDayAdjustments.create(
+        convention = BusinessDayConvention.NONE,
+        centers = emptySet(),
+    )
+
+    private val physicalTerms = PhysicalSettlementTerms(
+        settlementDates = ExplicitDateSchedule(
+            unadjustedDates = listOf(LocalDate.of(2027, 1, 15)),
+            dateAdjustments = noAdjustments,
+        ),
+    )
+
+    private fun payout(
+        underlier: ObservableUnderlier = ObservableUnderlier(Cash(Currency.USD)),
+        rate: ValueSchedule<BigDecimal> = Constant(BigDecimal("150")),
+        quoteCurrency: Currency = Currency.JPY,
+        settlementTerms: SettlementPayoutTerms = physicalTerms,
+    ): SettlementPayout = SettlementPayout(
+        payoutId = PayoutId("fx-forward"),
+        payerReceiver = PayerReceiver(
+            payer = CounterpartyRole.PARTY1,
+            receiver = CounterpartyRole.PARTY2,
+        ),
+        underlier = underlier,
+        priceQuantity = PriceQuantity(
+            price = PriceSchedule(
+                measure = MeasureSchedule(
+                    valueSchedule = rate,
+                    unit = quoteCurrency,
+                ),
+                perUnitOf = Currency.USD,
+            ),
+            quantity = QuantitySchedule(
+                measure = MeasureSchedule(
+                    valueSchedule = Constant(BigDecimal("1000000")),
+                    unit = Currency.USD,
+                ),
+                multiplier = Measure(BigDecimal.ONE, Dimensionless),
+            ),
+        ),
+        settlementTerms = settlementTerms,
+    )
+
+    @Test
+    fun `accepts a physical USD JPY forward with a cash underlier`() {
+        assertDoesNotThrow { payout() }
+    }
+
+    @Test
+    fun `accepts an FX cash-settled forward with matching fixing currencies`() {
+        val cashTerms = FxCashSettlementTerms(
+            fixingIndex = ForeignExchangeRateIndex(
+                currencyPair = CurrencyPair(Currency.USD, Currency.JPY),
+                fixingSource = FxSpotRateSource(InformationProvider.REFINITIV),
+            ),
+            settlementCurrency = Currency.JPY,
+            fixingSettlementSchedule = ExplicitPairs(
+                dates = listOf(
+                    ExplicitPairs.FixingSettlementDatePair(
+                        unadjustedFixingDate = LocalDate.of(2027, 1, 13),
+                        unadjustedSettlementDate = LocalDate.of(2027, 1, 15),
+                    ),
+                ),
+                fixingDateAdjustments = noAdjustments,
+                settlementAdjustments = noAdjustments,
+            ),
+        )
+
+        assertDoesNotThrow { payout(settlementTerms = cashTerms) }
+    }
+
+    @Test
+    fun `rejects a security underlier for a currency exchange`() {
+        val security = Security(
+            identifier = AssetIdentifier("JP0000000001", AssetIdentifier.AssetIdentifierType.ISIN),
+            securityType = Security.SecurityType.EQUITY,
+        )
+
+        assertThrows(IllegalArgumentException::class.java) {
+            payout(underlier = ObservableUnderlier(security))
+        }
+    }
+
+    @Test
+    fun `rejects a cash underlier whose currency differs from quantity`() {
+        assertThrows(IllegalArgumentException::class.java) {
+            payout(underlier = ObservableUnderlier(Cash(Currency.EUR)))
+        }
+    }
+
+    @Test
+    fun `rejects a contract price using the same currency on both sides`() {
+        assertThrows(IllegalArgumentException::class.java) {
+            payout(quoteCurrency = Currency.USD)
+        }
+    }
+
+    @Test
+    fun `rejects a zero contract FX rate`() {
+        assertThrows(IllegalArgumentException::class.java) {
+            payout(rate = Constant(BigDecimal.ZERO))
+        }
+    }
+
+    @Test
+    fun `rejects a negative initial FX rate even when later date-based steps are positive`() {
+        val rate = DateBasedSchedule(
+            initialValue = BigDecimal("-1"),
+            steps = listOf(
+                DateBasedSchedule.DatedStep(LocalDate.of(2027, 1, 10), BigDecimal("150")),
+            ),
+            stepDateAdjustments = noAdjustments,
+        )
+
+        assertThrows(IllegalArgumentException::class.java) {
+            payout(rate = rate)
+        }
+    }
+
+    @Test
+    fun `rejects a zero initial FX rate even when later ordinal steps are positive`() {
+        val rate = OrdinalBasedSchedule(
+            initialValue = BigDecimal.ZERO,
+            steps = listOf(OrdinalBasedSchedule.OrdinalStep(fromOrdinal = 2, value = BigDecimal("150"))),
+        )
+
+        assertThrows(IllegalArgumentException::class.java) {
+            payout(rate = rate)
+        }
+    }
+
+    @Test
+    fun `rejects a zero date-based step FX rate`() {
+        val rate = DateBasedSchedule(
+            initialValue = BigDecimal("150"),
+            steps = listOf(
+                DateBasedSchedule.DatedStep(LocalDate.of(2027, 1, 10), BigDecimal.ZERO),
+            ),
+            stepDateAdjustments = noAdjustments,
+        )
+
+        assertThrows(IllegalArgumentException::class.java) {
+            payout(rate = rate)
+        }
+    }
+
+    @Test
+    fun `rejects a negative ordinal step FX rate`() {
+        val rate = OrdinalBasedSchedule(
+            initialValue = BigDecimal("150"),
+            steps = listOf(OrdinalBasedSchedule.OrdinalStep(fromOrdinal = 2, value = BigDecimal("-1"))),
+        )
+
+        assertThrows(IllegalArgumentException::class.java) {
+            payout(rate = rate)
+        }
+    }
+}
