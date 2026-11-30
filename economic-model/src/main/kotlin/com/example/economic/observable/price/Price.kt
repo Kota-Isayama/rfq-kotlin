@@ -1,6 +1,5 @@
 package com.example.economic.observable.price
 
-import com.example.economic.base.datetime.DateSchedule
 import com.example.economic.base.math.Constant
 import com.example.economic.base.math.DateBasedSchedule
 import com.example.economic.base.math.Measure
@@ -23,10 +22,10 @@ data class PriceSchedule<out U: UnitType, out V: UnitType>(
         return when (measure.valueSchedule) {
             is Constant -> measure.valueSchedule.value > value
             is DateBasedSchedule -> {
-                measure.valueSchedule.initialValue > BigDecimal.ZERO && measure.valueSchedule.steps.all { it.value > value }
+                measure.valueSchedule.initialValue > value && measure.valueSchedule.steps.all { it.value > value }
             }
             is OrdinalBasedSchedule -> {
-                measure.valueSchedule.initialValue > BigDecimal.ZERO && measure.valueSchedule.steps.all { it.value > value }
+                measure.valueSchedule.initialValue > value && measure.valueSchedule.steps.all { it.value > value }
             }
         }
     }
