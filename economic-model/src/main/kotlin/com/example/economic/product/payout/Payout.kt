@@ -110,6 +110,12 @@ data class SettlementPayout(
         }
 
         require(
+            priceQuantity.isQuantityAlwaysGreaterThan(BigDecimal.ZERO)
+        ) {
+            "Quantity must be always greater than zero."
+        }
+
+        require(
             when (settlementTerms) {
                 is PhysicalSettlementTerms -> {
                     true
