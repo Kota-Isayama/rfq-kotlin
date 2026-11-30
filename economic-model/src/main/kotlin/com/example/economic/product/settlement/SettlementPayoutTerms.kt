@@ -17,4 +17,13 @@ data class FxCashSettlementTerms(
     val fixingIndex: ForeignExchangeRateIndex,
     val settlementCurrency: Currency,
     val fixingSettlementSchedule: FixingSettlementSchedule,
-): SettlementPayoutTerms
+): SettlementPayoutTerms {
+    init {
+        require(
+            settlementCurrency == fixingIndex.currencyPair.baseCurrency ||
+                    settlementCurrency == fixingIndex.currencyPair.quoteCurrency
+        ) {
+            "Settlement currency must belong to fixing currency pair"
+        }
+    }
+}
