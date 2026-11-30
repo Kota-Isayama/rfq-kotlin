@@ -28,6 +28,7 @@ import com.example.economic.product.settlement.PairCurrencyCashSettlementTerms
 import com.example.economic.product.settlement.PhysicalSettlementTerms
 import com.example.economic.product.settlement.SettlementPayoutTerms
 import org.junit.jupiter.api.Assertions.assertDoesNotThrow
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Test
 import java.math.BigDecimal
@@ -189,6 +190,144 @@ class SettlementPayoutTest {
 
         assertThrows(IllegalArgumentException::class.java) {
             payout(rate = rate)
+        }
+    }
+}
+
+
+class SettlementPayoutQuantityTest {
+    private val noAdjustments = BusinessDayAdjustments.create(
+        convention = BusinessDayConvention.NONE,
+        centers = emptySet(),
+    )
+
+    private val settlementTerms = PhysicalSettlementTerms(
+        settlementDates = ExplicitDateSchedule(
+            unadjustedDates = listOf(
+                LocalDate.of(2027, 1, 15),
+                LocalDate.of(2027, 2, 15),
+            ),
+            dateAdjustments = noAdjustments,
+        ),
+    )
+
+    private fun payout(quantityValues: ValueSchedule<BigDecimal>): SettlementPayout = SettlementPayout(
+        payoutId = PayoutId("quantity-validation"),
+        payerReceiver = PayerReceiver(
+            payer = CounterpartyRole.PARTY2,
+            receiver = CounterpartyRole.PARTY1,
+        ),
+        underlier = ObservableUnderlier(Cash(Currency.USD)),
+        priceQuantity = PriceQuantity(
+            price = PriceSchedule(
+                measure = MeasureSchedule(
+                    valueSchedule = Constant(BigDecimal("150")),
+                    unit = Currency.JPY,
+                ),
+                perUnitOf = Currency.USD,
+            ),
+            quantity = QuantitySchedule(
+                measure = MeasureSchedule(
+                    valueSchedule = quantityValues,
+                    unit = Currency.USD,
+                ),
+                multiplier = Measure(BigDecimal.ONE, Dimensionless),
+            ),
+        ),
+        settlementTerms = settlementTerms,
+    )
+
+    private fun assertQuantityRejected(values: ValueSchedule<BigDecimal>) {
+        val error = assertThrows(IllegalArgumentException::class.java) {
+            payout(values)
+        }
+        assertEquals("Quantity must be always greater than zero.", error.message)
+    }
+
+    @Test
+    fun `accepts a positive constant quantity`() {
+        assertDoesNotThrow { payout(Constant(BigDecimal("1000000"))) }
+    }
+
+    @Test
+    fun `rejects zero and negative constant quantities`() {
+        for (value in listOf("0", "-1")) {
+            assertQuantityRejected(Constant(BigDecimal(value)))
+        }
+    }
+
+    @Test
+    fun `accepts positive initial and step quantities in both schedule types`() {
+        val dateBased = DateBasedSchedule(
+            initialValue = BigDecimal("1000000"),
+            steps = listOf(
+                DateBasedSchedule.DatedStep(LocalDate.of(2027, 1, 20), BigDecimal("500000")),
+            ),
+            stepDateAdjustments = noAdjustments,
+        )
+        val ordinalBased = OrdinalBasedSchedule(
+            initialValue = BigDecimal("1000000"),
+            steps = listOf(
+                OrdinalBasedSchedule.OrdinalStep(fromOrdinal = 2, value = BigDecimal("500000")),
+            ),
+        )
+
+        for (values in listOf(dateBased, ordinalBased)) {
+            assertDoesNotThrow { payout(values) }
+        }
+    }
+
+    @Test
+    fun `rejects zero and negative date based initial quantities`() {
+        for (initial in listOf("0", "-1")) {
+            val values = DateBasedSchedule(
+                initialValue = BigDecimal(initial),
+                steps = listOf(
+                    DateBasedSchedule.DatedStep(LocalDate.of(2027, 1, 20), BigDecimal("500000")),
+                ),
+                stepDateAdjustments = noAdjustments,
+            )
+            assertQuantityRejected(values)
+        }
+    }
+
+    @Test
+    fun `rejects zero and negative date based step quantities`() {
+        for (step in listOf("0", "-1")) {
+            val values = DateBasedSchedule(
+                initialValue = BigDecimal("1000000"),
+                steps = listOf(
+                    DateBasedSchedule.DatedStep(LocalDate.of(2027, 1, 20), BigDecimal(step)),
+                ),
+                stepDateAdjustments = noAdjustments,
+            )
+            assertQuantityRejected(values)
+        }
+    }
+
+    @Test
+    fun `rejects zero and negative ordinal based initial quantities`() {
+        for (initial in listOf("0", "-1")) {
+            val values = OrdinalBasedSchedule(
+                initialValue = BigDecimal(initial),
+                steps = listOf(
+                    OrdinalBasedSchedule.OrdinalStep(fromOrdinal = 2, value = BigDecimal("500000")),
+                ),
+            )
+            assertQuantityRejected(values)
+        }
+    }
+
+    @Test
+    fun `rejects zero and negative ordinal based step quantities`() {
+        for (step in listOf("0", "-1")) {
+            val values = OrdinalBasedSchedule(
+                initialValue = BigDecimal("1000000"),
+                steps = listOf(
+                    OrdinalBasedSchedule.OrdinalStep(fromOrdinal = 2, value = BigDecimal(step)),
+                ),
+            )
+            assertQuantityRejected(values)
         }
     }
 }
