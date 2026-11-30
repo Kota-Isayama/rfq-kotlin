@@ -52,7 +52,7 @@ data class ThirdCurrencyCashSettlementTerms(
 
         require(
             setOf(underlierCurrencyIndex.currencyPair.baseCurrency, underlierCurrencyIndex.currencyPair.quoteCurrency)
-             != setOf(priceCurrencyIndex.currencyPair.baseCurrency, underlierCurrencyIndex.currencyPair.quoteCurrency)
+             != setOf(priceCurrencyIndex.currencyPair.baseCurrency, priceCurrencyIndex.currencyPair.quoteCurrency)
         ) {
             "Underlier index and price index must have different currency pairs."
         }
