@@ -24,6 +24,6 @@ data class PriceQuantity<
     }
 
     fun isQuantityAlwaysGreaterThan(value: BigDecimal): Boolean {
-        return quantity.isGreaterThan(value)
+        return quantity.isAlwaysGreaterThan(value)
     }
 }
