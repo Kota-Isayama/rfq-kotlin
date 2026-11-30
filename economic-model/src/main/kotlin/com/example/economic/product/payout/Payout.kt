@@ -14,7 +14,10 @@ import com.example.economic.observable.Observable
 import com.example.economic.observable.price.PriceQuantity
 import com.example.economic.product.schedule.CalculationPeriodDates
 import com.example.economic.product.schedule.PaymentDates
+import com.example.economic.product.settlement.PairCurrencyCashSettlementTerms
+import com.example.economic.product.settlement.PhysicalSettlementTerms
 import com.example.economic.product.settlement.SettlementPayoutTerms
+import com.example.economic.product.settlement.ThirdCurrencyCashSettlementTerms
 import java.math.BigDecimal
 
 
@@ -105,5 +108,28 @@ data class SettlementPayout(
         ){
             "Price must be always greater than zero."
         }
+
+        require(
+            when (settlementTerms) {
+                is PhysicalSettlementTerms -> {
+                    true
+                }
+                is PairCurrencyCashSettlementTerms -> {
+                    settlementTerms.fixingIndex.currencyPair.containsExactly(
+                        priceQuantity.price.measure.unit,
+                        priceQuantity.price.perUnitOf,
+                    )
+                }
+                is ThirdCurrencyCashSettlementTerms -> {
+                    settlementTerms.underlierCurrencyIndex.currencyPair.containsExactly(
+                        priceQuantity.price.perUnitOf,
+                        settlementTerms.settlementCurrency,
+                    ) && settlementTerms.priceCurrencyIndex.currencyPair.containsExactly(
+                        priceQuantity.price.measure.unit,
+                        settlementTerms.settlementCurrency
+                    )
+                }
+            }
+        )
     }
 }

@@ -19,6 +19,10 @@ data class CurrencyPair(
             "Base currency is not equal to quote currency $baseCurrency"
         }
     }
+
+    fun containsExactly(currency1: Currency, currency2: Currency): Boolean {
+        return setOf(currency1, currency2) == setOf(baseCurrency, quoteCurrency)
+    }
 }
 
 
