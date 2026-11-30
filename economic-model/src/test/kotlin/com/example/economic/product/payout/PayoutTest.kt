@@ -28,16 +28,22 @@ import com.example.economic.product.schedule.NoneStub
 import com.example.economic.product.schedule.PayRelativeTo
 import com.example.economic.product.schedule.PaymentDates
 import com.example.economic.base.datetime.DaysOffset
+import com.example.economic.observable.Cash
 import com.example.economic.observable.CurrencyPair
 import com.example.economic.observable.ForeignExchangeRateIndex
 import com.example.economic.observable.FxSpotRateSource
 import com.example.economic.observable.InformationProvider
+import com.example.economic.observable.price.PriceQuantity
+import com.example.economic.observable.price.PriceSchedule
 import com.example.economic.product.schedule.ExplicitPairs
+import com.example.economic.product.schedule.FixingSettlementSchedule
 import com.example.economic.product.settlement.PairCurrencyCashSettlementTerms
+import com.example.economic.product.settlement.SettlementPayoutTerms
+import com.example.economic.product.settlement.ThirdCurrencyCashSettlementTerms
 import org.junit.jupiter.api.Assertions
+import org.junit.jupiter.api.Test
 import java.math.BigDecimal
 import java.time.LocalDate
-import kotlin.test.Test
 
 class PayoutTest {
     @Test
@@ -339,3 +345,141 @@ class SettlementPayoutTermsTest {
         }
     }
 }
+
+
+class SettlementPayoutCurrencyConsistencyTest {
+    private val noAdjustments = BusinessDayAdjustments.create(
+        convention = BusinessDayConvention.NONE,
+        centers = emptySet(),
+    )
+
+    private val fixingSettlementSchedule: FixingSettlementSchedule = ExplicitPairs(
+        dates = listOf(
+            ExplicitPairs.FixingSettlementDatePair(
+                unadjustedFixingDate = LocalDate.of(2027, 1, 13),
+                unadjustedSettlementDate = LocalDate.of(2027, 1, 15),
+            ),
+        ),
+        fixingDateAdjustments = noAdjustments,
+        settlementAdjustments = noAdjustments,
+    )
+
+    private fun index(base: Currency, quote: Currency): ForeignExchangeRateIndex =
+        ForeignExchangeRateIndex(
+            currencyPair = CurrencyPair(base, quote),
+            fixingSource = FxSpotRateSource(InformationProvider.REFINITIV),
+        )
+
+    // Contract: receive 1,000,000 USD and pay 150 JPY per USD.
+    private fun payout(terms: SettlementPayoutTerms): SettlementPayout = SettlementPayout(
+        payoutId = PayoutId("fx-forward"),
+        payerReceiver = PayerReceiver(
+            payer = CounterpartyRole.PARTY1,
+            receiver = CounterpartyRole.PARTY2,
+        ),
+        underlier = ObservableUnderlier(Cash(Currency.USD)),
+        priceQuantity = PriceQuantity(
+            price = PriceSchedule(
+                measure = MeasureSchedule(
+                    valueSchedule = Constant(BigDecimal("150")),
+                    unit = Currency.JPY,
+                ),
+                perUnitOf = Currency.USD,
+            ),
+            quantity = QuantitySchedule(
+                measure = MeasureSchedule(
+                    valueSchedule = Constant(BigDecimal("1000000")),
+                    unit = Currency.USD,
+                ),
+                multiplier = Measure(BigDecimal.ONE, Dimensionless),
+            ),
+        ),
+        settlementTerms = terms,
+    )
+
+    @Test
+    fun `accepts reverse USD per JPY fixing pair for pair currency cash settlement`() {
+        for (settlementCurrency in listOf(Currency.JPY, Currency.USD)) {
+            val terms = PairCurrencyCashSettlementTerms(
+                settlementCurrency = settlementCurrency,
+                fixingIndex = index(Currency.JPY, Currency.USD),
+                fixingSettlementSchedule = fixingSettlementSchedule,
+            )
+
+            Assertions.assertDoesNotThrow { payout(terms) }
+        }
+    }
+
+    @Test
+    fun `accepts all fixing quote directions for third currency EUR settlement`() {
+        val underlierPairs = listOf(
+            Currency.USD to Currency.EUR,
+            Currency.EUR to Currency.USD,
+        )
+        val pricePairs = listOf(
+            Currency.JPY to Currency.EUR,
+            Currency.EUR to Currency.JPY,
+        )
+
+        for ((underlierBase, underlierQuote) in underlierPairs) {
+            for ((priceBase, priceQuote) in pricePairs) {
+                val terms = ThirdCurrencyCashSettlementTerms(
+                    settlementCurrency = Currency.EUR,
+                    underlierCurrencyIndex = index(underlierBase, underlierQuote),
+                    priceCurrencyIndex = index(priceBase, priceQuote),
+                    fixingSettlementSchedule = fixingSettlementSchedule,
+                )
+
+                Assertions.assertDoesNotThrow { payout(terms) }
+            }
+        }
+    }
+
+    @Test
+    fun `rejects pair currency fixing index with unrelated contract currency`() {
+        val terms = PairCurrencyCashSettlementTerms(
+            settlementCurrency = Currency.JPY,
+            fixingIndex = index(Currency.EUR, Currency.JPY),
+            fixingSettlementSchedule = fixingSettlementSchedule,
+        )
+
+        Assertions.assertThrows(IllegalArgumentException::class.java) { payout(terms) }
+    }
+
+    @Test
+    fun `rejects third currency settlement with unrelated underlier currency fixing`() {
+        val terms = ThirdCurrencyCashSettlementTerms(
+            settlementCurrency = Currency.EUR,
+            underlierCurrencyIndex = index(Currency.AUD, Currency.EUR),
+            priceCurrencyIndex = index(Currency.JPY, Currency.EUR),
+            fixingSettlementSchedule = fixingSettlementSchedule,
+        )
+
+        Assertions.assertThrows(IllegalArgumentException::class.java) { payout(terms) }
+    }
+
+    @Test
+    fun `rejects third currency settlement with unrelated price currency fixing`() {
+        val terms = ThirdCurrencyCashSettlementTerms(
+            settlementCurrency = Currency.EUR,
+            underlierCurrencyIndex = index(Currency.USD, Currency.EUR),
+            priceCurrencyIndex = index(Currency.AUD, Currency.EUR),
+            fixingSettlementSchedule = fixingSettlementSchedule,
+        )
+
+        Assertions.assertThrows(IllegalArgumentException::class.java) { payout(terms) }
+    }
+
+    @Test
+    fun `rejects third currency terms when settlement currency equals contract price currency`() {
+        val terms = ThirdCurrencyCashSettlementTerms(
+            settlementCurrency = Currency.JPY,
+            underlierCurrencyIndex = index(Currency.USD, Currency.JPY),
+            priceCurrencyIndex = index(Currency.EUR, Currency.JPY),
+            fixingSettlementSchedule = fixingSettlementSchedule,
+        )
+
+        Assertions.assertThrows(IllegalArgumentException::class.java) { payout(terms) }
+    }
+}
+
