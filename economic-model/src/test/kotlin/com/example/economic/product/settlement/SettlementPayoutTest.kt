@@ -166,12 +166,11 @@ class SettlementPayoutTest {
 
     @Test
     fun `rejects a zero date-based step FX rate`() {
-        val rate = DateBasedSchedule(
+        val rate = OrdinalBasedSchedule(
             initialValue = BigDecimal("150"),
             steps = listOf(
-                DateBasedSchedule.DatedStep(LocalDate.of(2027, 1, 10), BigDecimal.ZERO),
+                OrdinalBasedSchedule.OrdinalStep(2, BigDecimal.ZERO),
             ),
-            stepDateAdjustments = noAdjustments,
         )
 
         assertThrows(IllegalArgumentException::class.java) {
