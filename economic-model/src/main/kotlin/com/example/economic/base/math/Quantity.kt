@@ -33,7 +33,6 @@ data class QuantitySchedule<out U: UnitType, out V: UnitType>(
 
     fun isAlwaysGreaterThan(value: BigDecimal): Boolean {
         return when (measure.valueSchedule) {
-            is Constant ->  measure.valueSchedule.value > value
             is DateBasedSchedule -> measure.valueSchedule.initialValue > value
                     && measure.valueSchedule.steps.all { it.value > value }
             is OrdinalBasedSchedule -> measure.valueSchedule.initialValue > value

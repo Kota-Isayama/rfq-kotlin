@@ -11,11 +11,11 @@ import com.example.economic.base.datetime.Frequency
 import com.example.economic.base.datetime.PeriodUnit
 import com.example.economic.base.datetime.RelativeDateRule
 import com.example.economic.base.datetime.ScheduleFrequency
-import com.example.economic.base.math.Constant
 import com.example.economic.base.math.Currency
 import com.example.economic.base.math.Dimensionless
 import com.example.economic.base.math.Measure
 import com.example.economic.base.math.MeasureSchedule
+import com.example.economic.base.math.OrdinalBasedSchedule
 import com.example.economic.base.math.QuantitySchedule
 import com.example.economic.base.math.ValueSchedule
 import com.example.economic.base.party.CounterpartyRole
@@ -69,7 +69,7 @@ class TarfBuildTest {
             payerReceiver = PayerReceiver(payer = CounterpartyRole.PARTY1, receiver = CounterpartyRole.PARTY2),
             notional = QuantitySchedule(
                 measure = MeasureSchedule(
-                    valueSchedule = Constant(value=BigDecimal("100000000")),
+                    valueSchedule = OrdinalBasedSchedule(initialValue=BigDecimal("100000000")),
                     unit = Currency.JPY
                 ),
                 multiplier = Measure(BigDecimal.ONE, Dimensionless),
@@ -98,10 +98,10 @@ class TarfBuildTest {
                     fixingDate = AdjustedReferenceDate(noAdjustment)
                 ),
                 regions = listOf(
-                    RateRegion(upperExclusive = BigDecimal("145"), rate = Constant(BigDecimal("0.01"))),
-                    RateRegion(upperExclusive = BigDecimal("155"), rate = Constant(BigDecimal("0.03"))),
+                    RateRegion(upperExclusive = BigDecimal("145"), rate = OrdinalBasedSchedule(BigDecimal("0.01"))),
+                    RateRegion(upperExclusive = BigDecimal("155"), rate = OrdinalBasedSchedule(BigDecimal("0.03"))),
                 ),
-                otherwiseRate = Constant(BigDecimal("0.05"))
+                otherwiseRate = OrdinalBasedSchedule(BigDecimal("0.05"))
             )
         )
 
@@ -117,10 +117,10 @@ class TarfBuildTest {
             ),
             contributionRule = FxDifferenceContribution(
                 index = fxIndex,
-                strike = Constant(BigDecimal("153")),
+                strike = OrdinalBasedSchedule(BigDecimal("153")),
                 notional = QuantitySchedule(
                     measure = MeasureSchedule(
-                        valueSchedule = Constant(BigDecimal("1000000")),
+                        valueSchedule = OrdinalBasedSchedule(BigDecimal("1000000")),
                         unit = Currency.USD
                     ),
                     multiplier = Measure(BigDecimal.ONE, Dimensionless),

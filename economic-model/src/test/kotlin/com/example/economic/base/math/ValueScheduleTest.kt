@@ -50,13 +50,6 @@ class ValueScheduleTest {
     }
 
     @Test
-    fun `Date based schedule rejects empty steps`() {
-        assertThrows<IllegalArgumentException> {
-            dateSchedule()
-        }
-    }
-
-    @Test
     fun `Date based schedule rejects duplicate dates`() {
         assertThrows<IllegalArgumentException> {
             dateSchedule("2027-06-01", "2027-06-01")
@@ -78,13 +71,6 @@ class ValueScheduleTest {
     @Test
     fun `Period based schedule accepts strictly increasing period numbers with gaps`() {
         periodSchedule(2, 4, 7)
-    }
-
-    @Test
-    fun `Period based schedule rejects empty steps`() {
-        assertThrows<IllegalArgumentException> {
-            periodSchedule()
-        }
     }
 
     @Test

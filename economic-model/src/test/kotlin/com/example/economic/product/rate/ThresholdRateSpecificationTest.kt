@@ -2,8 +2,8 @@
 package com.example.economic.product.rate
 
 import com.example.economic.base.datetime.BusinessCenter
-import com.example.economic.base.math.Constant
 import com.example.economic.base.math.Currency
+import com.example.economic.base.math.OrdinalBasedSchedule
 import com.example.economic.observable.CurrencyPair
 import com.example.economic.observable.ForeignExchangeRateIndex
 import com.example.economic.observable.FxSpotRateSource
@@ -71,10 +71,10 @@ class ThresholdRateSpecificationTest {
             regions = thresholds.map {
                 RateRegion(
                     upperExclusive = BigDecimal(it),
-                    rate = Constant(BigDecimal("0.01"))
+                    rate = OrdinalBasedSchedule(BigDecimal("0.01"))
                 )
             },
-            otherwiseRate = Constant(BigDecimal("0.05"))
+            otherwiseRate = OrdinalBasedSchedule(BigDecimal("0.05"))
         )
     }
 }

@@ -8,7 +8,6 @@ import com.example.economic.base.datetime.DayOfMonth
 import com.example.economic.base.datetime.Frequency
 import com.example.economic.base.datetime.PeriodUnit
 import com.example.economic.base.datetime.ScheduleFrequency
-import com.example.economic.base.math.Constant
 import com.example.economic.base.math.Currency
 import com.example.economic.base.math.DateBasedSchedule
 import com.example.economic.base.math.Dimensionless
@@ -101,7 +100,7 @@ class PayoutTest {
                 dayCountFraction = DayCountFraction.ACT_365_FIXED,
                 rateSpecification = FloatingRateSpecification(
                     index = RateIndex.JPY_TONA,
-                    spread = Constant(value = BigDecimal("0")),
+                    spread = OrdinalBasedSchedule(BigDecimal("0")),
                     multiplier = OrdinalBasedSchedule(
                         initialValue = BigDecimal("1.0"),
                         steps = listOf(
@@ -193,7 +192,7 @@ class PayoutTest {
                 dayCountFraction = DayCountFraction.ACT_365_FIXED,
                 rateSpecification = FloatingRateSpecification(
                     index = RateIndex.JPY_TONA,
-                    spread = Constant(value = BigDecimal("0")),
+                    spread = OrdinalBasedSchedule(BigDecimal("0")),
                     multiplier = OrdinalBasedSchedule(
                         initialValue = BigDecimal("1.0"),
                         steps = listOf(
@@ -281,7 +280,7 @@ class PayoutTest {
                 dayCountFraction = DayCountFraction.ACT_365_FIXED,
                 rateSpecification = FloatingRateSpecification(
                     index = RateIndex.JPY_TONA,
-                    spread = Constant(value = BigDecimal("0")),
+                    spread = OrdinalBasedSchedule(BigDecimal("0")),
                     multiplier = OrdinalBasedSchedule(
                         initialValue = BigDecimal("1.0"),
                         steps = listOf(
@@ -381,14 +380,14 @@ class SettlementPayoutCurrencyConsistencyTest {
         priceQuantity = PriceQuantity(
             price = PriceSchedule(
                 measure = MeasureSchedule(
-                    valueSchedule = Constant(BigDecimal("150")),
+                    valueSchedule = OrdinalBasedSchedule(BigDecimal("150")),
                     unit = Currency.JPY,
                 ),
                 perUnitOf = Currency.USD,
             ),
             quantity = QuantitySchedule(
                 measure = MeasureSchedule(
-                    valueSchedule = Constant(BigDecimal("1000000")),
+                    valueSchedule = OrdinalBasedSchedule(BigDecimal("1000000")),
                     unit = Currency.USD,
                 ),
                 multiplier = Measure(BigDecimal.ONE, Dimensionless),

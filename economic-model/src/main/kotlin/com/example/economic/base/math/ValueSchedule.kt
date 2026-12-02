@@ -6,9 +6,6 @@ import java.time.LocalDate
 sealed interface ValueSchedule<out T: Any>
 
 
-data class Constant<out T: Any>(val value: T) : ValueSchedule<T>
-
-
 data class DateBasedSchedule<out T: Any>(
     val initialValue: T,
     val steps: List<DatedStep<T>>,
@@ -20,10 +17,6 @@ data class DateBasedSchedule<out T: Any>(
     )
 
     init {
-        require(steps.isNotEmpty()) {
-            "Steps must not be empty"
-        }
-
         require(
             steps.zipWithNext().all { (a, b) ->
                 a.date < b.date
@@ -54,11 +47,9 @@ data class OrdinalBasedSchedule<out T: Any>(
         }
     }
 
-    init {
-        require(steps.isNotEmpty()) {
-            "Steps must not be empty"
-        }
+    constructor(initialValue: T): this(initialValue, listOf())
 
+    init {
         require(
             steps.zipWithNext().all { (a, b) ->
                 a.fromOrdinal < b.fromOrdinal

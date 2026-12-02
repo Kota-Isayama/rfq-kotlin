@@ -1,11 +1,11 @@
 package com.example.economic.observable.price
 
-import com.example.economic.base.math.Constant
 import com.example.economic.base.math.Currency
 import com.example.economic.base.math.Dimensionless
 import com.example.economic.base.math.FinancialUnit
 import com.example.economic.base.math.Measure
 import com.example.economic.base.math.MeasureSchedule
+import com.example.economic.base.math.OrdinalBasedSchedule
 import com.example.economic.base.math.QuantitySchedule
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.Test
@@ -17,14 +17,14 @@ class PriceQuantityTest {
         PriceQuantity(
             price = PriceSchedule(
                 measure = MeasureSchedule(
-                    valueSchedule = Constant(BigDecimal(150)),
+                    valueSchedule = OrdinalBasedSchedule(BigDecimal(150)),
                     unit = Currency.JPY
                 ),
                 perUnitOf = Currency.USD
             ),
             quantity = QuantitySchedule(
                 measure = MeasureSchedule(
-                    valueSchedule = Constant(BigDecimal(1000000)),
+                    valueSchedule = OrdinalBasedSchedule(BigDecimal(1000000)),
                     unit = Currency.USD
                 ),
                 multiplier = Measure(
@@ -40,14 +40,14 @@ class PriceQuantityTest {
         PriceQuantity(
             price = PriceSchedule(
                 measure = MeasureSchedule(
-                    valueSchedule = Constant(BigDecimal(150)),
+                    valueSchedule = OrdinalBasedSchedule(BigDecimal(150)),
                     unit = Currency.JPY
                 ),
                 perUnitOf = FinancialUnit.SHARE
             ),
             quantity = QuantitySchedule(
                 measure = MeasureSchedule(
-                    valueSchedule = Constant(BigDecimal(10)),
+                    valueSchedule = OrdinalBasedSchedule(BigDecimal(10)),
                     unit = FinancialUnit.CONTRACT
                 ),
                 multiplier = Measure(
@@ -64,14 +64,14 @@ class PriceQuantityTest {
             PriceQuantity(
                 price = PriceSchedule(
                     measure = MeasureSchedule(
-                        valueSchedule = Constant(BigDecimal(150)),
+                        valueSchedule = OrdinalBasedSchedule(BigDecimal(150)),
                         unit = Currency.JPY
                     ),
                     perUnitOf = Currency.EUR
                 ),
                 quantity = QuantitySchedule(
                     measure = MeasureSchedule(
-                        valueSchedule = Constant(BigDecimal(100000000)),
+                        valueSchedule = OrdinalBasedSchedule(BigDecimal(100000000)),
                         unit = Currency.USD
                     ),
                     multiplier = Measure(

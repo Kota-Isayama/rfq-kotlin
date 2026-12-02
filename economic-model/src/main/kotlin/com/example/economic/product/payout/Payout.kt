@@ -2,7 +2,6 @@ package com.example.economic.product.payout
 
 import com.example.economic.product.rate.RateSpecification
 import com.example.economic.base.datetime.DayCountFraction
-import com.example.economic.base.math.Constant
 import com.example.economic.base.math.Currency
 import com.example.economic.base.math.DateBasedSchedule
 import com.example.economic.base.math.Dimensionless
@@ -53,9 +52,6 @@ data class InterestRatePayout(
 
     private fun is_notional_always_positive(): Boolean {
         return when (notional.measure.valueSchedule) {
-            is Constant<BigDecimal> -> {
-                notional.measure.valueSchedule.value > BigDecimal.ZERO
-            }
             is DateBasedSchedule<BigDecimal> -> {
                 notional.measure.valueSchedule.initialValue > BigDecimal.ZERO
                         && notional.measure.valueSchedule.steps.all { it.value > BigDecimal.ZERO }

@@ -27,8 +27,6 @@ import com.example.economic.product.schedule.PayRelativeTo
 import com.example.economic.product.schedule.PaymentDates
 import com.example.economic.base.datetime.DaysOffset
 import com.example.economic.base.datetime.ExplicitDateSchedule
-import com.example.economic.base.datetime.RelativeDateRule
-import com.example.economic.base.math.Constant
 import com.example.economic.observable.ComparisonOperator
 import com.example.economic.observable.ObservableValue
 import com.example.economic.observable.RateIndex
@@ -243,7 +241,7 @@ class KnockOutProvisionValidationTest {
             ),
             notional = QuantitySchedule(
                 measure = MeasureSchedule(
-                    valueSchedule = Constant(BigDecimal("1000000")),
+                    valueSchedule = OrdinalBasedSchedule(BigDecimal("1000000")),
                     unit = Currency.JPY
                 ),
                 multiplier = Measure(
@@ -269,7 +267,7 @@ class KnockOutProvisionValidationTest {
             ),
             dayCountFraction = DayCountFraction.ACT_365_FIXED,
             rateSpecification = FixedRateSpecification(
-                rate = Constant(BigDecimal("0.01"))
+                rate = OrdinalBasedSchedule(BigDecimal("0.01"))
             )
         )
     }

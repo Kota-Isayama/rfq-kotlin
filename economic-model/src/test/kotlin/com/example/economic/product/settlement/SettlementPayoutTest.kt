@@ -3,7 +3,6 @@ package com.example.economic.product.payout
 import com.example.economic.base.datetime.BusinessDayAdjustments
 import com.example.economic.base.datetime.BusinessDayConvention
 import com.example.economic.base.datetime.ExplicitDateSchedule
-import com.example.economic.base.math.Constant
 import com.example.economic.base.math.Currency
 import com.example.economic.base.math.DateBasedSchedule
 import com.example.economic.base.math.Dimensionless
@@ -49,7 +48,7 @@ class SettlementPayoutTest {
 
     private fun payout(
         underlier: ObservableUnderlier = ObservableUnderlier(Cash(Currency.USD)),
-        rate: ValueSchedule<BigDecimal> = Constant(BigDecimal("150")),
+        rate: ValueSchedule<BigDecimal> = OrdinalBasedSchedule(BigDecimal("150")),
         quoteCurrency: Currency = Currency.JPY,
         settlementTerms: SettlementPayoutTerms = physicalTerms,
     ): SettlementPayout = SettlementPayout(
@@ -69,7 +68,7 @@ class SettlementPayoutTest {
             ),
             quantity = QuantitySchedule(
                 measure = MeasureSchedule(
-                    valueSchedule = Constant(BigDecimal("1000000")),
+                    valueSchedule = OrdinalBasedSchedule(BigDecimal("1000000")),
                     unit = Currency.USD,
                 ),
                 multiplier = Measure(BigDecimal.ONE, Dimensionless),
@@ -135,7 +134,7 @@ class SettlementPayoutTest {
     @Test
     fun `rejects a zero contract FX rate`() {
         assertThrows(IllegalArgumentException::class.java) {
-            payout(rate = Constant(BigDecimal.ZERO))
+            payout(rate = OrdinalBasedSchedule(BigDecimal.ZERO))
         }
     }
 
@@ -221,7 +220,7 @@ class SettlementPayoutQuantityTest {
         priceQuantity = PriceQuantity(
             price = PriceSchedule(
                 measure = MeasureSchedule(
-                    valueSchedule = Constant(BigDecimal("150")),
+                    valueSchedule = OrdinalBasedSchedule(BigDecimal("150")),
                     unit = Currency.JPY,
                 ),
                 perUnitOf = Currency.USD,
@@ -245,14 +244,14 @@ class SettlementPayoutQuantityTest {
     }
 
     @Test
-    fun `accepts a positive constant quantity`() {
-        assertDoesNotThrow { payout(Constant(BigDecimal("1000000"))) }
+    fun `accepts a positive OrdinalBasedSchedule quantity`() {
+        assertDoesNotThrow { payout(OrdinalBasedSchedule(BigDecimal("1000000"))) }
     }
 
     @Test
-    fun `rejects zero and negative constant quantities`() {
+    fun `rejects zero and negative OrdinalBasedSchedule quantities`() {
         for (value in listOf("0", "-1")) {
-            assertQuantityRejected(Constant(BigDecimal(value)))
+            assertQuantityRejected(OrdinalBasedSchedule(BigDecimal(value)))
         }
     }
 

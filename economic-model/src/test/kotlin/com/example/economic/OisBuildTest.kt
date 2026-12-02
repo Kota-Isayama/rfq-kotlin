@@ -8,7 +8,6 @@ import com.example.economic.base.datetime.DayOfMonth
 import com.example.economic.base.datetime.Frequency
 import com.example.economic.base.datetime.PeriodUnit
 import com.example.economic.base.datetime.ScheduleFrequency
-import com.example.economic.base.math.Constant
 import com.example.economic.base.math.Currency
 import com.example.economic.base.math.DateBasedSchedule
 import com.example.economic.base.math.Dimensionless
@@ -91,7 +90,7 @@ class OisBuildTest {
             dayCountFraction = DayCountFraction.ACT_365_FIXED,
             rateSpecification = FloatingRateSpecification(
                 index = RateIndex.JPY_TONA,
-                spread = Constant(value = BigDecimal("0")),
+                spread = OrdinalBasedSchedule(initialValue = BigDecimal("0"), steps = listOf()),
                 multiplier = OrdinalBasedSchedule(
                     initialValue = BigDecimal("1.0"),
                     steps = listOf(

@@ -1,6 +1,5 @@
 package com.example.economic.observable.price
 
-import com.example.economic.base.math.Constant
 import com.example.economic.base.math.DateBasedSchedule
 import com.example.economic.base.math.Measure
 import com.example.economic.base.math.MeasureSchedule
@@ -20,7 +19,6 @@ data class PriceSchedule<out U: UnitType, out V: UnitType>(
 ) {
     fun isAlwaysGreaterThan(value: BigDecimal): Boolean {
         return when (measure.valueSchedule) {
-            is Constant -> measure.valueSchedule.value > value
             is DateBasedSchedule -> {
                 measure.valueSchedule.initialValue > value && measure.valueSchedule.steps.all { it.value > value }
             }
