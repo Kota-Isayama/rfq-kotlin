@@ -139,13 +139,12 @@ class SettlementPayoutTest {
     }
 
     @Test
-    fun `rejects a negative initial FX rate even when later date-based steps are positive`() {
-        val rate = DateBasedSchedule(
+    fun `rejects a negative initial FX rate even when later ordinal-based steps are positive`() {
+        val rate = OrdinalBasedSchedule(
             initialValue = BigDecimal("-1"),
             steps = listOf(
-                DateBasedSchedule.DatedStep(LocalDate.of(2027, 1, 10), BigDecimal("150")),
-            ),
-            stepDateAdjustments = noAdjustments,
+                OrdinalBasedSchedule.OrdinalStep(fromOrdinal = 2, BigDecimal("150")),
+            )
         )
 
         assertThrows(IllegalArgumentException::class.java) {
