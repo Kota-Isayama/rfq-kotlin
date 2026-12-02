@@ -2,6 +2,7 @@ package com.example.economic.product
 
 import com.example.economic.product.payout.InterestRatePayout
 import com.example.economic.product.payout.Payout
+import com.example.economic.product.payout.PayoutId
 import com.example.economic.product.termination.AccruedInterestTreatment
 import com.example.economic.product.termination.KnockOutProvision
 
@@ -21,6 +22,8 @@ data class EconomicTerms(
         }
 
         validateAccruedInterestTreatments()
+
+        validateKnockOutProvision()
     }
 
     private fun validateAccruedInterestTreatments() {
@@ -32,6 +35,10 @@ data class EconomicTerms(
             .filterIsInstance<InterestRatePayout>()
             .map { it.payoutId }
             .toSet()
+
+        require(requiredIds.containsAll(knockOutProvision.affectedPayoutIds)) {
+            "Affected payouts must not be required IDs."
+        }
 
         val counts = knockOutProvision.effects
             .filterIsInstance<AccruedInterestTreatment>()
@@ -45,6 +52,18 @@ data class EconomicTerms(
 
         require(counts.values.all { it == 1}) {
             "A payout may have at most one accrued interest treatment."
+        }
+    }
+
+    private fun validateKnockOutProvision() {
+        if (knockOutProvision == null) {
+            return
+        }
+
+        require(
+            payouts.map { it.payoutId }.toSet().containsAll(knockOutProvision.affectedPayoutIds)
+        ) {
+            "Knock out provision affected payout must be exists."
         }
     }
 }
