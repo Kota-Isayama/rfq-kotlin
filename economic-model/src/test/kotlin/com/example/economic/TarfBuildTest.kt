@@ -139,6 +139,7 @@ class TarfBuildTest {
                     adjustments = noAdjustment
                 )
             ),
+            affectedPayoutIds = setOf(couponId),
             effects = setOf(
                 TargetSettlementTreatment(
                     style = TargetSettlementStyle.EXACT,

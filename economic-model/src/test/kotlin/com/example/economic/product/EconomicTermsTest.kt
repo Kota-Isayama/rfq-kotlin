@@ -192,12 +192,68 @@ class KnockOutProvisionValidationTest {
     }
 
 
-    private fun terms(effects: Set<TerminationEffect>): EconomicTerms {
+    @Test
+    fun `empty affected payout IDs are rejected`() {
+        Assertions.assertThrows(IllegalArgumentException::class.java) {
+            terms(
+                effects = emptySet(),
+                affectedPayoutIds = emptySet()
+            )
+        }
+    }
+
+    @Test
+    fun `unknown KO target payout is rejected`() {
+        Assertions.assertThrows(IllegalArgumentException::class.java) {
+            terms(
+                effects = emptySet(),
+                affectedPayoutIds = setOf(leg1Id, PayoutId("unknown-ko-target"))
+            )
+        }
+    }
+
+    @Test
+    fun `payout outside KO target set can coexist`() {
+        assertDoesNotThrow {
+            terms(
+                effects = setOf(
+                    PayAccruedInterest(
+                        payoutIds = setOf(leg1Id),
+                        paymentDateRule = OriginalPaymentDate
+                    )
+                ),
+                affectedPayoutIds = setOf(leg1Id),
+                payouts = listOf(
+                    payout(leg1Id),
+                    payout(leg2Id),
+                    payout(PayoutId("independent-coupon"))
+                )
+            )
+        }
+    }
+
+    @Test
+    fun `accrued interest treatment outside KO target set is rejected`() {
+        Assertions.assertThrows(IllegalArgumentException::class.java) {
+            terms(
+                effects = setOf(
+                    PayAccruedInterest(
+                        payoutIds = setOf(leg2Id),
+                        paymentDateRule = OriginalPaymentDate
+                    )
+                ),
+                affectedPayoutIds = setOf(leg1Id)
+            )
+        }
+    }
+
+    private fun terms(
+        effects: Set<TerminationEffect>,
+        affectedPayoutIds: Set<PayoutId> = setOf(leg1Id, leg2Id),
+        payouts: List<InterestRatePayout> = listOf(payout(leg1Id), payout(leg2Id)),
+    ): EconomicTerms {
         return EconomicTerms(
-            payouts = listOf(
-                payout(leg1Id),
-                payout(leg2Id)
-            ),
+            payouts = payouts,
             knockOutProvision = KnockOutProvision(
                 condition = BarrierTriggerCondition(
                     TriggerEvent(
@@ -222,6 +278,7 @@ class KnockOutProvisionValidationTest {
                         adjustments = noAdjustment()
                     )
                 ),
+                affectedPayoutIds = affectedPayoutIds,
                 effects = effects
             )
         )
