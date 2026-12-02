@@ -256,55 +256,6 @@ class SettlementPayoutQuantityTest {
     }
 
     @Test
-    fun `accepts positive initial and step quantities in both schedule types`() {
-        val dateBased = DateBasedSchedule(
-            initialValue = BigDecimal("1000000"),
-            steps = listOf(
-                DateBasedSchedule.DatedStep(LocalDate.of(2027, 1, 20), BigDecimal("500000")),
-            ),
-            stepDateAdjustments = noAdjustments,
-        )
-        val ordinalBased = OrdinalBasedSchedule(
-            initialValue = BigDecimal("1000000"),
-            steps = listOf(
-                OrdinalBasedSchedule.OrdinalStep(fromOrdinal = 2, value = BigDecimal("500000")),
-            ),
-        )
-
-        for (values in listOf(dateBased, ordinalBased)) {
-            assertDoesNotThrow { payout(values) }
-        }
-    }
-
-    @Test
-    fun `rejects zero and negative date based initial quantities`() {
-        for (initial in listOf("0", "-1")) {
-            val values = DateBasedSchedule(
-                initialValue = BigDecimal(initial),
-                steps = listOf(
-                    DateBasedSchedule.DatedStep(LocalDate.of(2027, 1, 20), BigDecimal("500000")),
-                ),
-                stepDateAdjustments = noAdjustments,
-            )
-            assertQuantityRejected(values)
-        }
-    }
-
-    @Test
-    fun `rejects zero and negative date based step quantities`() {
-        for (step in listOf("0", "-1")) {
-            val values = DateBasedSchedule(
-                initialValue = BigDecimal("1000000"),
-                steps = listOf(
-                    DateBasedSchedule.DatedStep(LocalDate.of(2027, 1, 20), BigDecimal(step)),
-                ),
-                stepDateAdjustments = noAdjustments,
-            )
-            assertQuantityRejected(values)
-        }
-    }
-
-    @Test
     fun `rejects zero and negative ordinal based initial quantities`() {
         for (initial in listOf("0", "-1")) {
             val values = OrdinalBasedSchedule(

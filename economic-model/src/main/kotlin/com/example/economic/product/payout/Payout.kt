@@ -45,6 +45,10 @@ data class InterestRatePayout(
     val rateSpecification: RateSpecification,
 ): Payout {
     init {
+        require(notional.measure.valueSchedule is OrdinalBasedSchedule) {
+            "Notional measure must be ordinary."
+        }
+
         require(is_notional_always_positive()) {
             "Notional must be always positive in the terms."
         }
@@ -85,6 +89,13 @@ data class SettlementPayout(
             underlier.observable is Cash
         ) {
             "Underlier must be cash in the underlier"
+        }
+
+        require(
+            priceQuantity.price.measure.valueSchedule is OrdinalBasedSchedule
+                    && priceQuantity.quantity.measure.valueSchedule is OrdinalBasedSchedule
+        ){
+            "Settlement payout's price and quantity must be ordinary."
         }
 
         require (

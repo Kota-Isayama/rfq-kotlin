@@ -4,6 +4,7 @@ import com.example.economic.base.datetime.DateSchedule
 import com.example.economic.base.math.Currency
 import com.example.economic.base.math.Dimensionless
 import com.example.economic.base.math.Measure
+import com.example.economic.base.math.OrdinalBasedSchedule
 import com.example.economic.base.math.QuantitySchedule
 import com.example.economic.base.math.ValueSchedule
 import com.example.economic.observable.ForeignExchangeRateIndex
@@ -36,6 +37,12 @@ data class FxDifferenceContribution(
     val fxDifferencePart: FxDifferencePart,
 ) {
     init {
+        require(strike is OrdinalBasedSchedule) { "strike must be OrdinalBasedSchedule" }
+
+        require(notional.measure.valueSchedule is OrdinalBasedSchedule) {
+            "Notional measure is not an Ordinal based contribution"
+        }
+
         require(notional.measure.unit == index.currencyPair.baseCurrency) {
             "Notional currency must be base currency"
         }
