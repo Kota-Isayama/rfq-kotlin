@@ -165,7 +165,7 @@ class SettlementPayoutTest {
     }
 
     @Test
-    fun `rejects a zero date-based step FX rate`() {
+    fun `rejects a zero ordinal-based step FX rate`() {
         val rate = OrdinalBasedSchedule(
             initialValue = BigDecimal("150"),
             steps = listOf(
