@@ -31,14 +31,14 @@ data class EconomicTerms(
             return  // There are no requirements when KO is not specified.
         }
 
+        require(payouts.map {it.payoutId}.toSet().containsAll(knockOutProvision.affectedPayoutIds)) {
+            "Affected payouts must exist.."
+        }
+
         val requiredIds = payouts
             .filterIsInstance<InterestRatePayout>()
             .map { it.payoutId }
             .toSet()
-
-        require(requiredIds.containsAll(knockOutProvision.affectedPayoutIds)) {
-            "Affected payouts must not be required IDs."
-        }
 
         val counts = knockOutProvision.effects
             .filterIsInstance<AccruedInterestTreatment>()
@@ -58,6 +58,17 @@ data class EconomicTerms(
     private fun validateKnockOutProvision() {
         if (knockOutProvision == null) {
             return
+        }
+
+        val interestRatePayoutIds = payouts
+            .filterIsInstance<InterestRatePayout>()
+            .map{it.payoutId}.toSet()
+        val effectedPayoutIds = knockOutProvision.effects.filterIsInstance<AccruedInterestTreatment>().flatMap{it.payoutIds}.toSet()
+
+        require(
+            interestRatePayoutIds.containsAll(effectedPayoutIds)
+        ) {
+            "Accrued interest treatments mut reference KO-affected payouts."
         }
 
         require(
