@@ -232,6 +232,23 @@ class KnockOutProvisionValidationTest {
         }
     }
 
+
+    @Test
+    fun `accrued interest treatment outside KO target set is rejected`() {
+        Assertions.assertThrows(IllegalArgumentException::class.java) {
+            terms(
+                effects = setOf(
+                    PayAccruedInterest(
+                        payoutIds = setOf(leg2Id),
+                        paymentDateRule = OriginalPaymentDate
+                    )
+                ),
+                affectedPayoutIds = setOf(leg1Id)
+            )
+        }
+    }
+
+
     private fun terms(
         effects: Set<TerminationEffect>,
         affectedPayoutIds: Set<PayoutId> = setOf(leg1Id, leg2Id),
