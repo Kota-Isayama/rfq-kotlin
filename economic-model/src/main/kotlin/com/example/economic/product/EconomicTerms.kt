@@ -60,13 +60,11 @@ data class EconomicTerms(
             return
         }
 
-        val interestRatePayoutIds = payouts
-            .filterIsInstance<InterestRatePayout>()
-            .map{it.payoutId}.toSet()
+
         val effectedPayoutIds = knockOutProvision.effects.filterIsInstance<AccruedInterestTreatment>().flatMap{it.payoutIds}.toSet()
 
         require(
-            interestRatePayoutIds.containsAll(effectedPayoutIds)
+            knockOutProvision.affectedPayoutIds.containsAll(effectedPayoutIds)
         ) {
             "Accrued interest treatments mut reference KO-affected payouts."
         }
