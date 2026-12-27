@@ -1,8 +1,11 @@
 plugins {
-    kotlin("jvm")
-    kotlin("plugin.spring")
-    id("org.springframework.boot")
+    alias(libs.plugins.kotlin.jvm)
+    alias(libs.plugins.kotlin.spring)
+    alias(libs.plugins.spring.boot)
 }
+
+group = rootProject.group
+version = rootProject.version
 
 repositories {
     mavenCentral()
@@ -13,15 +16,16 @@ kotlin {
 }
 
 dependencies {
-    implementation(platform(
-        "org.springframework.boot:spring-boot-dependencies:4.1.2"
-    ))
+    implementation(platform(libs.spring.boot.bom))
 
     implementation("org.springframework.boot:spring-boot-starter")
     implementation(kotlin("reflect"))
-    implementation(project(":economic-model"))
+
+    implementation(libs.cdm.java)
 
     testImplementation("org.springframework.boot:spring-boot-starter-test")
+    testImplementation(kotlin("test-junit5"))
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
 tasks.test {

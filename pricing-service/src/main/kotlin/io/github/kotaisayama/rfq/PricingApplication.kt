@@ -1,4 +1,4 @@
-package com.example.pricing
+package io.github.kotaisayama.rfq
 
 import org.springframework.boot.autoconfigure.SpringBootApplication
 import org.springframework.boot.runApplication
