@@ -42,9 +42,13 @@ sealed interface Rfq {
 sealed interface Active: Rfq {
     fun cancelled(
         cancelledAt: Instant,
+        actorId: UserId,
     ): Cancelled {
         require(cancelledAt < expiresAt) {
             "RFQ must be cancelled before expiresAt: $expiresAt"
+        }
+        require(actorId == salesId) {
+            "RFQ must be cancelled by $salesId, but by $actorId"
         }
 
         return Cancelled(
@@ -85,9 +89,13 @@ data class Unquoted(
     fun quoted(
         quote: Quote,
         quotedAt: Instant,
+        actorId: UserId,
     ): Quoted {
         require(quotedAt < expiresAt) {
             "RFQ must be quoted before expiresAt: $quotedAt"
+        }
+        require(actorId == traderId) {
+            "RFQ must be quoted by $traderId, but by $actorId"
         }
 
         return Quoted(
@@ -119,9 +127,14 @@ data class Quoted(
     fun reQuoted(
         quote: Quote,
         quotedAt: Instant,
+        actorId: UserId
     ): Quoted {
         require(quotedAt < expiresAt) {
             "RFQ must be quoted before expiresAt: $quotedAt"
+        }
+
+        require(actorId == traderId) {
+            "RFQ must be quoted by $traderId, but by $actorId"
         }
 
         return Quoted(
@@ -139,9 +152,14 @@ data class Quoted(
 
     fun doneRequested(
         doneRequestedAt: Instant,
+        actorId: UserId,
     ): DoneRequested {
         require(doneRequestedAt < expiresAt) {
             "RFQ must be requested to be made as done before expiresAt: $doneRequestedAt"
+        }
+
+        require(actorId == salesId) {
+            "RFQ must be requested to be done by $salesId, but by $actorId"
         }
 
         return DoneRequested(
@@ -175,9 +193,14 @@ data class DoneRequested(
     fun executed(
         referencePrice: ReferencePrice,
         executedAt: Instant,
+        actorId: UserId,
     ): Done {
         require(executedAt < expiresAt) {
             "RFQ must be executed before expiresAt: $executedAt"
+        }
+
+        require(actorId == traderId) {
+            "RFQ must be executed by assigned trader $traderId, but executed by $actorId"
         }
 
         return Done(
