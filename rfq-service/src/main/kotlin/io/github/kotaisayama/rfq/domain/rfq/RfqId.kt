@@ -15,7 +15,7 @@ value class RfqId(
     }
 
     override fun toString(): String {
-        return super.toString()
+        return value.toString()
     }
 }
 

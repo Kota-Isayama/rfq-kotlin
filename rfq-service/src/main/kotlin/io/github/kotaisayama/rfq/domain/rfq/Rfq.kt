@@ -15,7 +15,7 @@ sealed interface Rfq {
     val expiresAt: Instant
 
     companion object {
-        private val VALIDITY_PERIOD_IN_SECONDS = Duration.ofMinutes(2)
+        private val VALIDITY_PERIOD = Duration.ofMinutes(2)
 
         fun new(
             id: RfqId,
@@ -32,14 +32,45 @@ sealed interface Rfq {
                 salesId = salesId,
                 traderId = traderId,
                 registeredAt = registeredAt,
-                expiresAt = registeredAt.plus(VALIDITY_PERIOD_IN_SECONDS),  // Magic number...
+                expiresAt = registeredAt.plus(VALIDITY_PERIOD),  // Magic number...
             )
         }
     }
 }
 
 
-sealed interface Active: Rfq
+sealed interface Active: Rfq {
+    fun cancelled(
+        cancelledAt: Instant,
+    ): Cancelled {
+        require(cancelledAt < expiresAt) {
+            "RFQ must be cancelled before expiresAt: $expiresAt"
+        }
+
+        return Cancelled(
+            id = id,
+            product = product,
+            quoteTarget = quoteTarget,
+            salesId = salesId,
+            traderId = traderId,
+            registeredAt = cancelledAt,
+            expiresAt = expiresAt,
+            cancelledAt = cancelledAt,
+        )
+    }
+
+    fun expired(): Expired {
+        return Expired(
+            id = id,
+            product = product,
+            quoteTarget = quoteTarget,
+            salesId = salesId,
+            traderId = traderId,
+            registeredAt = expiresAt,
+            expiresAt = expiresAt,
+        )
+    }
+}
 
 
 data class Unquoted(
@@ -50,7 +81,28 @@ data class Unquoted(
     override val traderId: UserId,
     override val registeredAt: Instant,
     override val expiresAt: Instant,
-): Active
+): Active {
+    fun quoted(
+        quote: Quote,
+        quotedAt: Instant,
+    ): Quoted {
+        require(quotedAt < expiresAt) {
+            "RFQ must be quoted before expiresAt: $quotedAt"
+        }
+
+        return Quoted(
+            id = id,
+            product = product,
+            quoteTarget = quoteTarget,
+            salesId = salesId,
+            traderId = traderId,
+            registeredAt = registeredAt,
+            expiresAt = expiresAt,
+            quote = quote,
+            quotedAt = quotedAt,
+        )
+    }
+}
 
 
 data class Quoted(
@@ -63,7 +115,49 @@ data class Quoted(
     override val expiresAt: Instant,
     val quote: Quote,
     val quotedAt: Instant,
-): Active
+): Active {
+    fun reQuoted(
+        quote: Quote,
+        quotedAt: Instant,
+    ): Quoted {
+        require(quotedAt < expiresAt) {
+            "RFQ must be quoted before expiresAt: $quotedAt"
+        }
+
+        return Quoted(
+            id = id,
+            product = product,
+            quoteTarget = quoteTarget,
+            salesId = salesId,
+            traderId = traderId,
+            registeredAt = registeredAt,
+            expiresAt = expiresAt,
+            quote = quote,
+            quotedAt = quotedAt,
+        )
+    }
+
+    fun doneRequested(
+        doneRequestedAt: Instant,
+    ): DoneRequested {
+        require(doneRequestedAt <= expiresAt) {
+            "RFQ must be requested to be made as done before expiresAt: $doneRequestedAt"
+        }
+
+        return DoneRequested(
+            id = id,
+            product = product,
+            quoteTarget = quoteTarget,
+            salesId = salesId,
+            traderId = traderId,
+            registeredAt = registeredAt,
+            expiresAt = expiresAt,
+            quote = quote,
+            quotedAt = quotedAt,
+            doneRequestedAt = doneRequestedAt,
+        )
+    }
+}
 
 
 data class DoneRequested(
@@ -77,7 +171,53 @@ data class DoneRequested(
     val quote: Quote,
     val quotedAt: Instant,
     val doneRequestedAt: Instant,
-): Active
+): Active {
+    fun executed(
+        referencePrice: ReferencePrice,
+        executedAt: Instant,
+    ): Done {
+        require(executedAt < expiresAt) {
+            "RFQ must be executed before expiresAt: $executedAt"
+        }
+
+        return Done(
+            id = id,
+            product = product,
+            quoteTarget = quoteTarget,
+            salesId = salesId,
+            traderId = traderId,
+            registeredAt = registeredAt,
+            expiresAt = expiresAt,
+            quote = quote,
+            quotedAt = quotedAt,
+            doneRequestedAt = doneRequestedAt,
+            execution = Execution(
+                reference = referencePrice,
+                price = referencePrice.value + quote.chargeSpread,
+                executedAt = executedAt,
+            )
+        )
+    }
+
+    fun rejected(
+        rejectedAt: Instant,
+    ): Rejected {
+        require(rejectedAt < expiresAt) {
+            "RFQ must be rejected before expiresAt: $rejectedAt"
+        }
+
+        return Rejected(
+            id = id,
+            product = product,
+            quoteTarget = quoteTarget,
+            salesId = salesId,
+            traderId = traderId,
+            registeredAt = registeredAt,
+            expiresAt = expiresAt,
+            rejectedAt = rejectedAt,
+        )
+    }
+}
 
 
 data class Done(
