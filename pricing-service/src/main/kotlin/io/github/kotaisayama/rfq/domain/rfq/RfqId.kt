@@ -1,0 +1,20 @@
+package io.github.kotaisayama.rfq.domain.rfq
+
+import java.util.UUID
+
+data class RfqId(
+    val value: UUID
+) {
+    companion object {
+        fun new(): RfqId = RfqId(UUID.randomUUID())
+
+        fun fromString(id: String): RfqId {
+            return RfqId(UUID.fromString(id))
+        }
+    }
+
+    override fun toString(): String {
+        return super.toString()
+    }
+}
+
