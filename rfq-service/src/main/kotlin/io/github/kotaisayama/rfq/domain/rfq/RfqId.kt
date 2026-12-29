@@ -2,6 +2,7 @@ package io.github.kotaisayama.rfq.domain.rfq
 
 import java.util.UUID
 
+@JvmInline
 value class RfqId(
     val value: UUID
 ) {

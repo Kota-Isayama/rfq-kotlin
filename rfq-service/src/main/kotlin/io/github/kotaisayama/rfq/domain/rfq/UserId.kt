@@ -1,5 +1,6 @@
 package io.github.kotaisayama.rfq.domain.rfq
 
+@JvmInline
 value class UserId(
     val value: String
 ) {
