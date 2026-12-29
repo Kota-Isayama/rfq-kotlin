@@ -53,7 +53,7 @@ sealed interface Active: Rfq {
             quoteTarget = quoteTarget,
             salesId = salesId,
             traderId = traderId,
-            registeredAt = cancelledAt,
+            registeredAt = registeredAt,
             expiresAt = expiresAt,
             cancelledAt = cancelledAt,
         )
@@ -66,7 +66,7 @@ sealed interface Active: Rfq {
             quoteTarget = quoteTarget,
             salesId = salesId,
             traderId = traderId,
-            registeredAt = expiresAt,
+            registeredAt = registeredAt,
             expiresAt = expiresAt,
         )
     }
@@ -140,7 +140,7 @@ data class Quoted(
     fun doneRequested(
         doneRequestedAt: Instant,
     ): DoneRequested {
-        require(doneRequestedAt <= expiresAt) {
+        require(doneRequestedAt < expiresAt) {
             "RFQ must be requested to be made as done before expiresAt: $doneRequestedAt"
         }
 
