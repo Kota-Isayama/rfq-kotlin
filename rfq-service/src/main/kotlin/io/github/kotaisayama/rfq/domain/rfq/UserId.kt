@@ -1,6 +1,6 @@
 package io.github.kotaisayama.rfq.domain.rfq
 
-data class UserId(
+value class UserId(
     val value: String
 ) {
     init {

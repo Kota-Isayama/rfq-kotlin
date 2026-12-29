@@ -1,9 +1,8 @@
+package io.github.kotaisayama.rfq.domain.rfq
+
 import cdm.product.template.TradableProduct
 import com.rosetta.model.lib.meta.Reference
-import io.github.kotaisayama.rfq.domain.rfq.Execution
-import io.github.kotaisayama.rfq.domain.rfq.Quote
-import io.github.kotaisayama.rfq.domain.rfq.RfqId
-import io.github.kotaisayama.rfq.domain.rfq.UserId
+import java.time.Duration
 import java.time.Instant
 
 sealed interface Rfq {
@@ -15,9 +14,9 @@ sealed interface Rfq {
     val registeredAt: Instant
     val expiresAt: Instant
 
-    private
-
     companion object {
+        private val VALIDITY_PERIOD_IN_SECONDS = Duration.ofMinutes(2)
+
         fun new(
             id: RfqId,
             product: TradableProduct,
@@ -33,7 +32,7 @@ sealed interface Rfq {
                 salesId = salesId,
                 traderId = traderId,
                 registeredAt = registeredAt,
-                expiresAt = registeredAt.plusSeconds(120),  // Magic number...
+                expiresAt = registeredAt.plus(VALIDITY_PERIOD_IN_SECONDS),  // Magic number...
             )
         }
     }

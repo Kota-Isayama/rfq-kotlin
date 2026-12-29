@@ -2,7 +2,7 @@ package io.github.kotaisayama.rfq.domain.rfq
 
 import java.util.UUID
 
-data class RfqId(
+value class RfqId(
     val value: UUID
 ) {
     companion object {
