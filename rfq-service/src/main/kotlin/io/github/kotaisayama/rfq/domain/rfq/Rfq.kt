@@ -44,11 +44,16 @@ sealed interface Active: Rfq {
         cancelledAt: Instant,
         actorId: UserId,
     ): Cancelled {
-        require(cancelledAt < expiresAt) {
-            "RFQ must be cancelled before expiresAt: $expiresAt"
-        }
         require(actorId == salesId) {
             "RFQ must be cancelled by $salesId, but by $actorId"
+        }
+        val lastEventAt = when (this) {
+            is Unquoted -> registeredAt
+            is Quoted -> quotedAt
+            is DoneRequested -> doneRequestedAt
+        }
+        require(cancelledAt >= lastEventAt) {
+            "RFQ must be cancelled at or after the last event: $lastEventAt"
         }
 
         return Cancelled(
@@ -63,7 +68,11 @@ sealed interface Active: Rfq {
         )
     }
 
-    fun expired(): Expired {
+    fun expired(now: Instant): Expired {
+        require(now >= expiresAt) {
+            "RFQ must be expired at or after expiresAt: $expiresAt"
+        }
+
         return Expired(
             id = id,
             product = product,
@@ -86,14 +95,17 @@ data class Unquoted(
     override val registeredAt: Instant,
     override val expiresAt: Instant,
 ): Active {
+    init {
+        require(registeredAt < expiresAt) {
+            "RFQ must expire after registeredAt: $registeredAt"
+        }
+    }
+
     fun quoted(
         quote: Quote,
         quotedAt: Instant,
         actorId: UserId,
     ): Quoted {
-        require(quotedAt < expiresAt) {
-            "RFQ must be quoted before expiresAt: $quotedAt"
-        }
         require(actorId == traderId) {
             "RFQ must be quoted by $traderId, but by $actorId"
         }
@@ -124,13 +136,22 @@ data class Quoted(
     val quote: Quote,
     val quotedAt: Instant,
 ): Active {
+    init {
+        require(quotedAt >= registeredAt) {
+            "RFQ must be quoted at or after registeredAt: $registeredAt"
+        }
+        require(quotedAt < expiresAt) {
+            "RFQ must be quoted before expiresAt: $expiresAt"
+        }
+    }
+
     fun reQuoted(
         quote: Quote,
         quotedAt: Instant,
         actorId: UserId
     ): Quoted {
-        require(quotedAt < expiresAt) {
-            "RFQ must be quoted before expiresAt: $quotedAt"
+        require(quotedAt >= this.quotedAt) {
+            "RFQ must be requoted at or after the previous quotedAt: ${this.quotedAt}"
         }
 
         require(actorId == traderId) {
@@ -154,10 +175,6 @@ data class Quoted(
         doneRequestedAt: Instant,
         actorId: UserId,
     ): DoneRequested {
-        require(doneRequestedAt < expiresAt) {
-            "RFQ must be requested to be made as done before expiresAt: $doneRequestedAt"
-        }
-
         require(actorId == salesId) {
             "RFQ must be requested to be done by $salesId, but by $actorId"
         }
@@ -190,15 +207,23 @@ data class DoneRequested(
     val quotedAt: Instant,
     val doneRequestedAt: Instant,
 ): Active {
+    init {
+        require(quotedAt >= registeredAt) {
+            "RFQ must be quoted at or after registeredAt: $registeredAt"
+        }
+        require(doneRequestedAt >= quotedAt) {
+            "Done must be requested at or after quotedAt: $quotedAt"
+        }
+        require(doneRequestedAt < expiresAt) {
+            "Done must be requested before expiresAt: $expiresAt"
+        }
+    }
+
     fun executed(
         referencePrice: ReferencePrice,
         executedAt: Instant,
         actorId: UserId,
     ): Done {
-        require(executedAt < expiresAt) {
-            "RFQ must be executed before expiresAt: $executedAt"
-        }
-
         require(actorId == traderId) {
             "RFQ must be executed by assigned trader $traderId, but executed by $actorId"
         }
@@ -224,9 +249,13 @@ data class DoneRequested(
 
     fun rejected(
         rejectedAt: Instant,
+        actorId: UserId,
     ): Rejected {
-        require(rejectedAt < expiresAt) {
-            "RFQ must be rejected before expiresAt: $rejectedAt"
+        require(actorId == traderId) {
+            "RFQ must be rejected by assigned trader $traderId, but rejected by $actorId"
+        }
+        require(rejectedAt >= doneRequestedAt) {
+            "RFQ must be rejected at or after doneRequestedAt: $doneRequestedAt"
         }
 
         return Rejected(
@@ -255,7 +284,22 @@ data class Done(
     val quotedAt: Instant,
     val doneRequestedAt: Instant,
     val execution: Execution,
-): Rfq
+): Rfq {
+    init {
+        require(quotedAt >= registeredAt) {
+            "RFQ must be quoted at or after registeredAt: $registeredAt"
+        }
+        require(doneRequestedAt >= quotedAt) {
+            "Done must be requested at or after quotedAt: $quotedAt"
+        }
+        require(execution.executedAt >= doneRequestedAt) {
+            "RFQ must be executed at or after doneRequestedAt: $doneRequestedAt"
+        }
+        require(execution.executedAt < expiresAt) {
+            "RFQ must be executed before expiresAt: $expiresAt"
+        }
+    }
+}
 
 
 data class Rejected(
@@ -267,7 +311,16 @@ data class Rejected(
     override val registeredAt: Instant,
     override val expiresAt: Instant,
     val rejectedAt: Instant,
-): Rfq
+): Rfq {
+    init {
+        require(rejectedAt >= registeredAt) {
+            "RFQ must be rejected at or after registeredAt: $registeredAt"
+        }
+        require(rejectedAt < expiresAt) {
+            "RFQ must be rejected before expiresAt: $expiresAt"
+        }
+    }
+}
 
 
 data class Cancelled(
@@ -279,7 +332,16 @@ data class Cancelled(
     override val registeredAt: Instant,
     override val expiresAt: Instant,
     val cancelledAt: Instant,
-): Rfq
+): Rfq {
+    init {
+        require(cancelledAt >= registeredAt) {
+            "RFQ must be cancelled at or after registeredAt: $registeredAt"
+        }
+        require(cancelledAt < expiresAt) {
+            "RFQ must be cancelled before expiresAt: $expiresAt"
+        }
+    }
+}
 
 
 data class Expired(
@@ -290,4 +352,10 @@ data class Expired(
     override val traderId: UserId,
     override val registeredAt: Instant,
     override val expiresAt: Instant,
-): Rfq
+): Rfq {
+    init {
+        require(registeredAt < expiresAt) {
+            "RFQ must expire after registeredAt: $registeredAt"
+        }
+    }
+}
