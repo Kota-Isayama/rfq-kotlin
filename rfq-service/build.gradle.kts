@@ -15,7 +15,14 @@ kotlin {
     jvmToolchain(21)
 }
 
+val mockitoAgent = configurations.create("mockitoAgent")
+
 dependencies {
+    mockitoAgent(platform(libs.spring.boot.bom))
+    mockitoAgent("org.mockito:mockito-core") {
+        isTransitive = false
+    }
+
     implementation(platform(libs.spring.boot.bom))
 
     implementation("org.springframework.boot:spring-boot-starter-webmvc")
@@ -31,4 +38,5 @@ dependencies {
 
 tasks.test {
     useJUnitPlatform()
+    jvmArgs("-javaagent:${mockitoAgent.asPath}")
 }

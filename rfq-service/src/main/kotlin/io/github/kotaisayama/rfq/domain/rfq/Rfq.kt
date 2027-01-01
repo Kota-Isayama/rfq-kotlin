@@ -1,7 +1,19 @@
 package io.github.kotaisayama.rfq.domain.rfq
 
+import cdm.observable.asset.PriceSchedule
 import cdm.product.template.TradableProduct
+import com.regnosys.rosetta.common.hashing.ReferenceConfig
+import com.regnosys.rosetta.common.util.SimpleBuilderProcessor
+import com.regnosys.rosetta.common.util.SimpleProcessor
+import com.rosetta.model.lib.GlobalKey
+import com.rosetta.model.lib.RosettaModelObject
+import com.rosetta.model.lib.RosettaModelObjectBuilder
+import com.rosetta.model.lib.meta.FieldWithMeta
 import com.rosetta.model.lib.meta.Reference
+import com.rosetta.model.lib.path.RosettaPath
+import com.rosetta.model.lib.process.AttributeMeta
+import com.rosetta.model.lib.process.BuilderProcessor
+import java.math.BigDecimal
 import java.time.Duration
 import java.time.Instant
 
@@ -356,6 +368,96 @@ data class Expired(
     init {
         require(registeredAt < expiresAt) {
             "RFQ must expire after registeredAt: $registeredAt"
+        }
+    }
+}
+
+fun withPrice(
+    product: TradableProduct,
+    target: Reference,
+    price: BigDecimal
+): TradableProduct {
+    val builderCollector = TargetBuilderCollector(target, PriceSchedule::class.java)
+    val path = RosettaPath.valueOf(product.type.simpleName)
+    val builder = product.toBuilder()
+    builder.process(
+        path,
+        builderCollector
+    )
+    val matches = builderCollector.report().matches
+
+    require (matches.size == 1) {
+        "The number of target Builder must be 1."
+    }
+
+    (matches.first() as PriceSchedule.PriceScheduleBuilder).setValue(price)
+
+    return builder.build()
+}
+
+
+private class TargetBuilderCollector(
+    private val target: Reference,
+    private val expectedType: Class<*>,
+): SimpleBuilderProcessor() {
+    private val targetBuilders: MutableList<RosettaModelObjectBuilder> = mutableListOf()
+
+    data class TargetReport(
+        val matches: List<RosettaModelObjectBuilder>
+    ): BuilderProcessor.Report
+
+    override fun report(): TargetReport {
+        return TargetReport(targetBuilders.toList())
+    }
+
+    override fun <R : RosettaModelObject?> processRosetta(
+        path: RosettaPath?,
+        rosettaType: Class<R?>?,
+        builder: RosettaModelObjectBuilder?,
+        parent: RosettaModelObjectBuilder?,
+        vararg metas: AttributeMeta?
+    ): Boolean {
+        if (path == null) return false
+
+        if (builder is GlobalKey) {
+            val valueType = getValueType(builder)
+
+            if (
+                expectedType.isAssignableFrom(valueType) &&
+                matchesKey(builder)
+            ) {
+                targetBuilders.add(getValueBuilder(builder))
+            }
+        }
+
+        return true
+    }
+
+    private fun getValueBuilder(
+        builder: RosettaModelObjectBuilder,
+    ): RosettaModelObjectBuilder {
+        return if (builder is FieldWithMeta<*>) {
+            builder.value as RosettaModelObjectBuilder
+        } else {
+            builder
+        }
+    }
+
+    private fun getValueType(
+        builder: RosettaModelObjectBuilder,
+    ): Class<*> {
+        return if (builder is FieldWithMeta<*>) {
+            builder.valueType
+        } else {
+            builder.type
+        }
+    }
+
+    private fun matchesKey(
+        builder: GlobalKey,
+    ): Boolean {
+        return builder.meta.key.any {
+            it.keyValue == target.reference
         }
     }
 }
