@@ -1,4 +1,4 @@
-package io.github.kotaisayama.pricing.domain
+package io.github.kotaisayama.pricing.domain.pricingsession
 
 import cdm.product.template.TradableProduct
 
