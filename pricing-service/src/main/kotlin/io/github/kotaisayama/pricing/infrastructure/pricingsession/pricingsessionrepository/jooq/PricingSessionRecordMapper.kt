@@ -20,9 +20,6 @@ class PricingSessionRecordMapper {
         val record = PricingSessionsRecord()
         record.requestId = session.requestId.value
         val productJson = cdmMapper.writeValueAsString(session.product)
-
-        println(productJson)
-
         record.product = JSONB.valueOf(productJson)
         record.objective = JSONB.valueOf(jsonMapper.writeValueAsString(objectiveToJson(session.objective)))
 
