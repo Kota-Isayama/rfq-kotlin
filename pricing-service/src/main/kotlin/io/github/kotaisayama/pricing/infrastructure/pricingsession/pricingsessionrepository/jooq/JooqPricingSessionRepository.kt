@@ -8,6 +8,7 @@ import io.github.kotaisayama.pricing.infrastructure.jooq.generated.tables.record
 import org.jooq.DSLContext
 
 import io.github.kotaisayama.pricing.infrastructure.jooq.generated.tables.references.PRICING_SESSIONS
+import org.jooq.impl.DSL.excluded
 
 class JooqPricingSessionRepository(
     private val dslContext: DSLContext,
@@ -22,7 +23,13 @@ class JooqPricingSessionRepository(
 
     override fun save(session: PricingSession) {
         val record = PricingSessionRecordMapper().toRecord(session)
-        dslContext.insertInto(PRICING_SESSIONS).set(record).execute()
+        dslContext.insertInto(PRICING_SESSIONS)
+            .set(record)
+            .onConflict(PRICING_SESSIONS.REQUEST_ID)
+            .doUpdate()
+            .set(PRICING_SESSIONS.PRODUCT, excluded(PRICING_SESSIONS.PRODUCT))
+            .set(PRICING_SESSIONS.OBJECTIVE, excluded(PRICING_SESSIONS.OBJECTIVE))
+            .execute()
     }
 
     override fun remove(id: PricingRequestId) {
