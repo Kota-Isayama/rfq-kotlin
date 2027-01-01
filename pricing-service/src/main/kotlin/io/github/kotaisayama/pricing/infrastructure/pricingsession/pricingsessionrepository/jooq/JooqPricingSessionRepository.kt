@@ -21,7 +21,7 @@ class JooqPricingSessionRepository(
     }
 
     override fun remove(id: PricingRequestId) {
-        dslContext.deleteFrom<PricingSessionsRecord>(PRICING_SESSIONS)
+        dslContext.deleteFrom(PRICING_SESSIONS)
             .where(PRICING_SESSIONS.REQUEST_ID.eq(id.value))
             .execute()
     }

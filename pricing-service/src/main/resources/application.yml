@@ -3,6 +3,3 @@ spring:
     url: ${PRICING_DB_URL:jdbc:postgresql://localhost:5433/pricing}
     username: ${PRICING_DB_USER:pricing}
     password: ${PRICING_DB_PASSWORD}
-
-  flyway:
-    enabled: true
