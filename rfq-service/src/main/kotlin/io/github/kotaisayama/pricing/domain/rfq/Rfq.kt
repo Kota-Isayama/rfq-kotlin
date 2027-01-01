@@ -1,10 +1,8 @@
-package io.github.kotaisayama.rfq.domain.rfq
+package io.github.kotaisayama.pricing.domain.rfq
 
 import cdm.observable.asset.PriceSchedule
 import cdm.product.template.TradableProduct
-import com.regnosys.rosetta.common.hashing.ReferenceConfig
 import com.regnosys.rosetta.common.util.SimpleBuilderProcessor
-import com.regnosys.rosetta.common.util.SimpleProcessor
 import com.rosetta.model.lib.GlobalKey
 import com.rosetta.model.lib.RosettaModelObject
 import com.rosetta.model.lib.RosettaModelObjectBuilder

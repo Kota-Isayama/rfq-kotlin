@@ -1,4 +1,4 @@
-package io.github.kotaisayama.rfq.domain.rfq
+package io.github.kotaisayama.pricing.domain.rfq
 
 import cdm.base.datetime.AdjustableDate
 import cdm.base.datetime.AdjustableOrRelativeDate

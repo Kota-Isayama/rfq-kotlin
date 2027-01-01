@@ -1,11 +1,11 @@
-package io.github.kotaisayama.rfq
+package io.github.kotaisayama.pricing
 
 import org.springframework.boot.autoconfigure.SpringBootApplication
 import org.springframework.boot.runApplication
 
 @SpringBootApplication
-class PricingApplication
+class RfqApplication
 
 fun main(args: Array<String>) {
-    runApplication<PricingApplication>(*args)
+    runApplication<RfqApplication>(*args)
 }

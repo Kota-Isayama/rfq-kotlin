@@ -1,4 +1,4 @@
-package io.github.kotaisayama.rfq.domain.rfq
+package io.github.kotaisayama.pricing.domain.rfq
 
 import java.math.BigDecimal
 import java.time.Instant
