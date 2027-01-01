@@ -13,11 +13,16 @@ class JooqPricingSessionRepository(
     private val dslContext: DSLContext,
 ): PricingSessionRepository {
     override fun find(id: PricingRequestId): PricingSession? {
-        TODO("Not yet implemented")
+        return dslContext.selectFrom(PRICING_SESSIONS)
+            .where(PRICING_SESSIONS.REQUEST_ID.eq(id.value))
+            .fetchOne()
+            ?.let{ PricingSessionRecordMapper().toDomain(it)}
+
     }
 
     override fun save(session: PricingSession) {
-        TODO("Not yet implemented")
+        val record = PricingSessionRecordMapper().toRecord(session)
+        dslContext.insertInto(PRICING_SESSIONS).set(record).execute()
     }
 
     override fun remove(id: PricingRequestId) {

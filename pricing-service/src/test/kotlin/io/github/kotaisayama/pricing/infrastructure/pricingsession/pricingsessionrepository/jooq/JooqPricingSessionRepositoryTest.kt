@@ -2,6 +2,7 @@ package io.github.kotaisayama.pricing.infrastructure.pricingsession.pricingsessi
 
 import io.github.kotaisayama.pricing.domain.pricingsession.PricingRequestId
 import io.github.kotaisayama.pricing.domain.pricingsession.PricingSessionRepository
+import io.github.kotaisayama.pricing.fixtures.PricingSessionMother
 import io.github.kotaisayama.pricing.infrastructure.jooq.generated.tables.references.PRICING_SESSIONS
 import org.flywaydb.core.Flyway
 import org.jooq.DSLContext
@@ -15,6 +16,8 @@ import org.testcontainers.junit.jupiter.Testcontainers
 import org.testcontainers.postgresql.PostgreSQLContainer
 import java.sql.DriverManager
 import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertSame
 
 @Testcontainers
 class JooqPricingSessionRepositoryTest {
@@ -56,6 +59,19 @@ class JooqPricingSessionRepositoryTest {
             } finally {
                 connection.rollback()
             }
+        }
+    }
+
+    @Test
+    fun `valid data survives round-trip`() {
+        withRepository { dsl, repository ->
+            val oisSession = PricingSessionMother.ois()
+
+            repository.save(oisSession)
+
+            val restored = repository.find(oisSession.requestId)
+
+            assertEquals(oisSession, restored)
         }
     }
 
