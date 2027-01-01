@@ -14,7 +14,7 @@ class PricingShard(
     }
 
     fun find(id: PricingRequestId): PricingSession? {
-        return sessions.get(id)
+        return sessions[id]
     }
 
     fun findAll(): Collection<PricingSession> {
