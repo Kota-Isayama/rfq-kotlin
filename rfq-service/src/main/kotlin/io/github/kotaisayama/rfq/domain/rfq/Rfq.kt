@@ -457,7 +457,8 @@ private class TargetBuilderCollector(
         builder: GlobalKey,
     ): Boolean {
         return builder.meta.key.any {
-            it.keyValue == target.reference
+            it.keyValue == target.reference &&
+                    it.scope == target.scope
         }
     }
 }

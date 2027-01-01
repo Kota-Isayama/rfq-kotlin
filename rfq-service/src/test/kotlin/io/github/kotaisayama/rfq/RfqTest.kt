@@ -584,6 +584,23 @@ class PriceReferenceTest {
         }
     }
 
+    @Test
+    fun `other scope reference cannot effect product`() {
+        val product = createProductWithPrices(
+            "fixed-rate" to "0.05",
+            "other-rate" to "0.07",
+        )
+
+        val target = Reference.builder()
+            .setScope("OTHER-DOCUMENT")
+            .setReference("fixed-rate")
+            .build()
+
+        assertThrows(IllegalArgumentException::class.java) {
+            withPrice(product, target, BigDecimal("0.03"))
+        }
+    }
+
     private fun createProductWithPrices(
         vararg prices: Pair<String, String>,
     ): TradableProduct {
