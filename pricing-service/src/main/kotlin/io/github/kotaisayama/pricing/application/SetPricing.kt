@@ -9,14 +9,14 @@ import io.github.kotaisayama.pricing.domain.pricingsession.PricingSessionReposit
 class SetPricing(
     private val repository: PricingSessionRepository
 ) {
-    data class SetPricingCommand(
+    data class Command(
         val requestId: PricingRequestId,
         val product: TradableProduct,
         val objective: PricingObjective
     )
-    
+
     fun execute(
-        command: SetPricingCommand
+        command: Command
     ): PricingSession {
         val session = PricingSession(
             requestId = command.requestId,
