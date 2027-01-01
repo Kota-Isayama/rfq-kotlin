@@ -5,5 +5,12 @@ import cdm.product.template.TradableProduct
 data class PricingSession(
     val requestId: PricingRequestId,
     val product: TradableProduct,
-    val pricingSession: PricingObjective
-)
+    val objective: PricingObjective
+) {
+    fun changed(
+        product: TradableProduct,
+        objective: PricingObjective
+    ): PricingSession {
+        return this.copy(product = product, objective = objective)
+    }
+}
