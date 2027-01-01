@@ -2,6 +2,7 @@
 kotlin = "2.3.21"
 spring-boot = "4.1.2"
 cdm = { strictly = "7.14.0" }
+jooq = "3.21.9"
 
 [libraries]
 spring-boot-bom = { module = "org.springframework.boot:spring-boot-dependencies", version.ref = "spring-boot" }
@@ -11,3 +12,4 @@ cdm-java = { module = "org.finos.cdm:cdm-java", version.ref = "cdm" }
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 kotlin-spring = { id = "org.jetbrains.kotlin.plugin.spring", version.ref = "kotlin" }
 spring-boot = { id = "org.springframework.boot", version.ref = "spring-boot" }
+jooq-codegen = { id = "org.jooq.jooq-codegen-gradle", version.ref = "jooq" }
