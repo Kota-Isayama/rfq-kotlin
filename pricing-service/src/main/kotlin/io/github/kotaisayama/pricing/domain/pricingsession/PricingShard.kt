@@ -17,8 +17,4 @@ data class PricingShard(
             sessions = sessions - requestId
         )
     }
-
-    fun allRequestIds(): Collection<PricingRequestId> {
-        return sessions.toList()
-    }
 }
