@@ -1,23 +1,24 @@
 package io.github.kotaisayama.pricing.domain.pricingsession
 
-class PricingShard(
-    val id: PricingShardId
+data class PricingShard(
+    val id: PricingShardId,
+    val sessions: Set<PricingRequestId>
 ) {
-    private val sessions = mutableMapOf<PricingRequestId, PricingSession>()
-
-    fun set(session: PricingSession) {
-        sessions[session.requestId] = session
+    fun withNewSession(requestId: PricingRequestId): PricingShard{
+        return PricingShard(
+            id = id,
+            sessions = sessions + requestId
+        )
     }
 
-    fun remove(id: PricingRequestId) {
-        sessions.remove(id)
+    fun withRemoved(requestId: PricingRequestId): PricingShard {
+        return PricingShard(
+            id = id,
+            sessions = sessions - requestId
+        )
     }
 
-    fun find(id: PricingRequestId): PricingSession? {
-        return sessions[id]
-    }
-
-    fun findAll(): Collection<PricingSession> {
-        return sessions.values.toList()
+    fun allRequestIds(): Collection<PricingRequestId> {
+        return sessions.toList()
     }
 }
